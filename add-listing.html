@@ -1,0 +1,41 @@
+ՀԱՍԱ<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVA - Հայտարարություն</title>
+<style>
+body{font-family:Arial;background:#f2f5f2;padding:20px;color:#183b2b}
+.container{max-width:600px;margin:auto;background:white;padding:25px;border-radius:12px}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 18px;box-sizing:border-box;border:1px solid #ccc;border-radius:6px}
+button{background:#174d35;color:white;padding:15px;border:0;border-radius:7px;width:100%;font-size:17px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>AVA REALTY</h1>
+<h2>Ուղարկել հայտարարություն</h2>
+<form name="listing" method="POST" data-netlify="true" enctype="multipart/form-data">
+<input type="hidden" name="form-name" value="listing">
+<label>Անուն, ազգանուն</label>
+<input type="text" name="name" required>
+<label>Հեռախոսահամար</label>
+<input type="tel" name="phone" required>
+<label>Գործարքի տեսակ</label>
+<select name="type">
+<option>Վաճառք</option>
+<option>Վարձակալություն</option>
+</select>
+<label>Հասցե</label>
+<input type="text" name="address" required>
+<label>Գին</label>
+<input type="text" name="price" required>
+<label>Նկարագրություն</label>
+<textarea name="description" rows="5" required></textarea>
+<label>Նկարներ</label>
+<input type="file" name="photos" accept="image/*" multiple>
+<button type="submit">Ուղարկել հայտարարությունը</button>
+</form>
+</div>
+</body>
+</html>
