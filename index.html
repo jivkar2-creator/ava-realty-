@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AVA Real Estate — բնակարանների վաճառք և վարձակալություն Երևանում։">
+<title>AVA Real Estate | Yerevan</title>
+<style>
+:root{--green:#173d32;--green2:#214e40;--gold:#c9b27c;--cream:#f6f5f0;--ink:#1d2924;--muted:#68736d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
+header{background:var(--green);color:white;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #0002}
+.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{line-height:1}.brand b{font-size:29px;letter-spacing:5px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:3px;margin-top:7px}
+nav{display:flex;gap:26px;font-size:14px}nav a:hover{color:var(--gold)}
+.actions{display:flex;gap:8px;align-items:center}.lang{background:transparent;color:#fff;border:1px solid #ffffff66;padding:8px 10px;border-radius:5px}
+.menu{display:none;background:none;color:white;border:0;font-size:25px}
+.hero{background:linear-gradient(90deg,#102d25ed,#102d2590),url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85') center/cover;min-height:570px;color:white;display:flex;align-items:center}
+.hero-content{max-width:690px;padding:85px 0}.eyebrow{color:var(--gold);letter-spacing:3px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.04;margin:20px 0}.hero p{font-size:18px;line-height:1.7;color:#f0f1ed;max-width:560px}
+.btn{display:inline-block;background:var(--gold);color:#172c24;padding:14px 22px;border-radius:4px;font-weight:bold;border:0;cursor:pointer;margin-top:14px}
+.btn.outline{background:transparent;color:white;border:1px solid #ffffff99;margin-left:8px}
+section{padding:76px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}
+h2{font-size:34px;color:var(--green);margin:8px 0}.sub{color:var(--muted);line-height:1.6}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:25px}
+.filters button{border:1px solid #d7ddd8;background:white;padding:10px 16px;border-radius:30px;cursor:pointer;color:var(--green)}
+.filters button.active,.filters button:hover{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.property{border:1px solid #e8ebe7;border-radius:8px;overflow:hidden;background:white;box-shadow:0 8px 24px #102d250d}
+.property img{width:100%;height:220px;object-fit:cover;display:block;background:#e8ebe7}.pbody{padding:18px}.tag{font-size:11px;color:var(--green2);background:#e9f0eb;padding:6px 9px;border-radius:20px}
+.price{font-size:22px;font-weight:bold;color:var(--green);margin:14px 0 7px}.pbody h3{margin:10px 0;font-size:18px}.details{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.about{background:var(--cream)}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}.about img{width:100%;height:380px;object-fit:cover;border-radius:8px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.feature{padding:22px;background:white;border:1px solid #e8ebe7;border-radius:7px}.feature b{display:block;color:var(--green);margin-bottom:8px}
+.contact{background:var(--green);color:white}.contact h2{color:white}.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}.contact a{color:var(--gold)}.contact-card{background:#ffffff0d;padding:25px;border:1px solid #ffffff25;border-radius:8px}
+footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:800px){nav{display:none;position:absolute;top:78px;left:0;right:0;background:var(--green);padding:20px;flex-direction:column}.nav.open nav{display:flex}.menu{display:block}.grid{grid-template-columns:repeat(2,1fr)}.about-grid,.contact-grid{grid-template-columns:1fr}.about img{height:280px}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.hero{min-height:520px}.hero-content{padding:65px 0}.section-head{display:block}.features{grid-template-columns:1fr}.btn.outline{margin-left:0}.brand b{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav" id="nav">
+<a class="brand" href="#"><b>AVA</b><small>REAL ESTATE · YEREVAN</small></a>
+<nav><a href="#home" data-i="home">Գլխավոր</a><a href="#properties" data-i="properties">Առաջարկներ</a><a href="#about" data-i="about">Մեր մասին</a><a href="#contact" data-i="contact">Կապ</a></nav>
+<div class="actions"><select class="lang" id="language" aria-label="Language"><option value="hy">Հայ</option><option value="ru">Рус</option><option value="en">Eng</option></select><button class="menu" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Menu">☰</button></div>
+</div></header>
+<main>
+<section class="hero" id="home"><div class="wrap"><div class="hero-content">
+<div class="eyebrow" data-i="eyebrow">ԱՆՇԱՐԺ ԳՈՒՅՔ · ԵՐԵՎԱՆ</div>
+<h1 data-i="headline">Գտեք ձեր տեղը աշխարհում</h1>
+<p data-i="intro">Բնակարանների վաճառք և վարձակալություն Երևանում։ Մենք օգնում ենք գտնել ճիշտ տուն՝ վստահությամբ և հոգատարությամբ։</p>
+<a class="btn" href="#properties" data-i="browse">Դիտել առաջարկները</a><a class="btn outline" href="#contact" data-i="contactUs">Կապ մեզ հետ</a>
+</div></div></section>
+<section id="properties"><div class="wrap">
+<div class="section-head"><div><div class="eyebrow" data-i="eyebrow2">ՄԵՐ ԱՌԱՋԱՐԿՆԵՐԸ</div><h2 data-i="featured">Ընտրված առաջարկներ</h2><div class="sub" data-i="listingNote">Թարմացվող հայտարարություններ՝ վաճառքի և վարձակալության համար։</div></div></div>
+<div class="filters"><button class="active" data-filter="all" data-i="all">Բոլորը</button><button data-filter="sale" data-i="sale">Վաճառք</button><button data-filter="rent" data-i="rent">Վարձակալություն</button></div>
+<div class="grid" id="listings">
+<article class="property" data-type="rent"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80" alt="Ժամանակակից բնակարանի հյուրասենյակ"><div class="pbody"><span class="tag" data-i="rent">Վարձակալություն</span><h3 data-i="sample1">Ժամանակակից բնակարան կենտրոնում</h3><div class="details"><span>2 <span data-i="rooms">սենյակ</span></span><span>Կենտրոն</span></div><div class="price">—</div><div class="sub" data-i="priceAsk">Գինը՝ հարցմամբ</div></div></article>
+<article class="property" data-type="sale"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=80" alt="Լուսավոր բնակարանի ինտերիեր"><div class="pbody"><span class="tag" data-i="sale">Վաճառք</span><h3 data-i="sample2">Լուսավոր բնակարան՝ գեղեցիկ տեսարանով</h3><div class="details"><span>3 <span data-i="rooms">սենյակ</span></span><span>Երևան</span></div><div class="price">—</div><div class="sub" data-i="priceAsk">Գինը՝ հարցմամբ</div></div></article>
+<article class="property" data-type="rent"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=80" alt="Հարմարավետ բնակարանի խոհանոց"><div class="pbody"><span class="tag" data-i="rent">Վարձակալություն</span><h3 data-i="sample3">Հարմարավետ բնակարան ընտանիքի համար</h3><div class="details"><span>3 <span data-i="rooms">սենյակ</span></span><span>Երևան</span></div><div class="price">—</div><div class="sub" data-i="priceAsk">Գինը՝ հարցմամբ</div></div></article>
+</div>
+<p class="sub" style="margin-top:18px" data-i="demoNote">Նշում․ ցուցադրված օրինակները դիզայնի նմուշներ են, ոչ թե իրական հայտարարություններ։ Իրական գույքերը կավելացվեն ձեր տրամադրած տվյալներով։</p>
+</div></section>
+<section class="about" id="about"><div class="wrap about-grid"><div><div class="eyebrow" data-i="why">ԻՆՉՈՒ AVA</div><h2 data-i="aboutTitle">Անշարժ գույք՝ վստահությամբ</h2><p class="sub" data-i="aboutText">AVA Real Estate-ը օգնում է Երևանում գտնել, վաճառել կամ վարձակալել անշարժ գույք։ Մեր նպատակն է գործընթացը դարձնել պարզ, թափանցիկ և հարմարավետ։</p><div class="features"><div class="feature"><b data-i="f1">Անհատական մոտեցում</b><span class="sub" data-i="f1t">Լուծումներ՝ ըստ ձեր կարիքների։</span></div><div class="feature"><b data-i="f2">Տեղական շուկա</b><span class="sub" data-i="f2t">Երևանի անշարժ գույքի առաջարկներ։</span></div><div class="feature"><b data-i="f3">Աջակցություն</b><span class="sub" data-i="f3t">Ուղեկցում՝ ընտրությունից մինչև գործարք։</span></div></div></div><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85" alt="Ժամանակակից բնակելի ինտերիեր"></div></section>
+<section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow" data-i="getInTouch">ԿԱՊ</div><h2 data-i="contactTitle">Եկեք գտնենք ձեր նոր հասցեն</h2><p data-i="contactText">Կապվեք մեզ հետ՝ բնակարանների վաճառքի, գնման կամ վարձակալության հարցերով։</p></div><div class="contact-card"><p><b>AVA REAL ESTATE</b></p><p>Yerevan, Armenia</p><p>Tel: <a href="tel:+37499199188">+374 99 199188</a></p><p>WhatsApp: <a href="https://wa.me/37499199188" target="_blank" rel="noopener">+374 99 199188</a></p><a class="btn" href="https://wa.me/37499199188" target="_blank" rel="noopener" data-i="writeUs">Գրել WhatsApp-ով</a></div></div></section>
+</main>
+<footer><div class="wrap foot"><span>© <span id="year"></span> AVA REAL ESTATE · YEREVAN</span><span data-i="rights">Բոլոր իրավունքները պաշտպանված են։</span></div></footer>
+<script>
+const dict={
+hy:{home:"Գլխավոր",properties:"Առաջարկներ",about:"Մեր մասին",contact:"Կապ",eyebrow:"ԱՆՇԱՐԺ ԳՈՒՅՔ · ԵՐԵՎԱՆ",headline:"Գտեք ձեր տեղը աշխարհում",intro:"Բնակարանների վաճառք և վարձակալություն Երևանում։ Մենք օգնում ենք գտնել ճիշտ տուն՝ վստահությամբ և հոգատարությամբ։",browse:"Դիտել առաջարկները",contactUs:"Կապ մեզ հետ",eyebrow2:"ՄԵՐ ԱՌԱՋԱՐԿՆԵՐԸ",featured:"Ընտրված առաջարկներ",listingNote:"Թարմացվող հայտարարություններ՝ վաճառքի և վարձակալության համար։",all:"Բոլորը",sale:"Վաճառք",rent:"Վարձակալություն",sample1:"Ժամանակակից բնակարան կենտրոնում",sample2:"Լուսավոր բնակարան՝ գեղեցիկ տեսարանով",sample3:"Հարմարավետ բնակարան ընտանիքի համար",rooms:"սենյակ",priceAsk:"Գինը՝ հարցմամբ",demoNote:"Նշում․ ցուցադրված օրինակները դիզայնի նմուշներ են, ոչ թե իրական հայտարարություններ։ Իրական գույքերը կավելացվեն ձեր տրամադրած տվյալներով։",why:"ԻՆՉՈՒ AVA",aboutTitle:"Անշարժ գույք՝ վստահությամբ",aboutText:"AVA Real Estate-ը օգնում է Երևանում գտնել, վաճառել կամ վարձակալել անշարժ գույք։ Մեր նպատակն է գործընթացը դարձնել պարզ, թափանցիկ և հարմարավետ։",f1:"Անհատական մոտեցում",f1t:"Լուծումներ՝ ըստ ձեր կարիքների։",f2:"Տեղական շուկա",f2t:"Երևանի անշարժ գույքի առաջարկներ։",f3:"Աջակցություն",f3t:"Ուղեկցում՝ ընտրությունից մինչև գործարք։",getInTouch:"ԿԱՊ",contactTitle:"Եկեք գտնենք ձեր նոր հասցեն",contactText:"Կապվեք մեզ հետ՝ բնակարանների վաճառքի, գնման կամ վարձակալության հարցերով։",writeUs:"Գրել WhatsApp-ով",rights:"Բոլոր իրավունքները պաշտպանված են։"},
+ru:{home:"Главная",properties:"Объекты",about:"О нас",contact:"Контакты",eyebrow:"НЕДВИЖИМОСТЬ · ЕРЕВАН",headline:"Найдите своё место в мире",intro:"Продажа и аренда недвижимости в Ереване. Помогаем найти подходящий дом с заботой и уверенностью.",browse:"Смотреть объекты",contactUs:"Связаться с нами",eyebrow2:"НАШИ ПРЕДЛОЖЕНИЯ",featured:"Избранные предложения",listingNote:"Объявления о продаже и аренде недвижимости.",all:"Все",sale:"Продажа",rent:"Аренда",sample1:"Современная квартира в центре",sample2:"Светлая квартира с красивым видом",sample3:"Уютная квартира для семьи",rooms:"комнаты",priceAsk:"Цена по запросу",demoNote:"Примечание: показанные объекты — демонстрационные примеры дизайна, а не реальные объявления. Реальные объекты будут добавлены по предоставленным вами данным.",why:"ПОЧЕМУ AVA",aboutTitle:"Недвижимость с уверенностью",aboutText:"AVA Real Estate помогает найти, продать или арендовать недвижимость в Ереване. Наша цель — сделать процесс простым, прозрачным и удобным.",f1:"Индивидуальный подход",f1t:"Решения с учётом ваших потребностей.",f2:"Местный рынок",f2t:"Предложения недвижимости в Ереване.",f3:"Поддержка",f3t:"Сопровождение от выбора до сделки.",getInTouch:"КОНТАКТЫ",contactTitle:"Найдём ваш новый адрес",contactText:"Свяжитесь с нами по вопросам покупки, продажи или аренды недвижимости.",writeUs:"Написать в WhatsApp",rights:"Все права защищены."},
+en:{home:"Home",properties:"Properties",about:"About us",contact:"Contact",eyebrow:"REAL ESTATE · YEREVAN",headline:"Find your place in the world",intro:"Property sales and rentals in Yerevan. We help you find the right home with confidence and care.",browse:"Explore properties",contactUs:"Contact us",eyebrow2:"OUR LISTINGS",featured:"Featured properties",listingNote:"Property listings for sale and rent.",all:"All",sale:"For sale",rent:"For rent",sample1:"Modern apartment in the city center",sample2:"Bright apartment with a beautiful view",sample3:"Comfortable family apartment",rooms:"rooms",priceAsk:"Price on request",demoNote:"Note: the properties shown are design samples, not real listings. Actual properties will be added using the details you provide.",why:"WHY AVA",aboutTitle:"Real estate with confidence",aboutText:"AVA Real Estate helps you find, sell, or rent property in Yerevan. Our goal is to make the process simple, transparent, and convenient.",f1:"Personal approach",f1t:"Solutions tailored to your needs.",f2:"Local market",f2t:"Real estate opportunities in Yerevan.",f3:"Support",f3t:"Guidance from selection to transaction.",getInTouch:"GET IN TOUCH",contactTitle:"Let's find your new address",contactText:"Contact us about buying, selling, or renting property.",writeUs:"Message on WhatsApp",rights:"All rights reserved."}
+};
+function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(dict[l][k])el.textContent=dict[l][k]});}
+document.getElementById("language").addEventListener("change",e=>setLang(e.target.value));
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".property").forEach(p=>p.style.display=(b.dataset.filter==="all"||p.dataset.type===b.dataset.filter)?"":"none")}));
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+</body></html>
