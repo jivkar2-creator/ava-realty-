@@ -34,6 +34,7 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 @media(max-width:800px){nav{display:none;position:absolute;top:78px;left:0;right:0;background:var(--green);padding:20px;flex-direction:column}.nav.open nav{display:flex}.menu{display:block}.grid{grid-template-columns:repeat(2,1fr)}.about-grid,.contact-grid{grid-template-columns:1fr}.about img{height:280px}}
 @media(max-width:540px){.grid{grid-template-columns:1fr}.hero{min-height:520px}.hero-content{padding:65px 0}.section-head{display:block}.features{grid-template-columns:1fr}.btn.outline{margin-left:0}.brand b{font-size:25px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header><div class="wrap nav" id="nav">
@@ -51,12 +52,8 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 <section id="properties"><div class="wrap">
 <div class="section-head"><div><div class="eyebrow" data-i="eyebrow2">ՄԵՐ ԱՌԱՋԱՐԿՆԵՐԸ</div><h2 data-i="featured">Ընտրված առաջարկներ</h2><div class="sub" data-i="listingNote">Թարմացվող հայտարարություններ՝ վաճառքի և վարձակալության համար։</div></div></div>
 <div class="filters"><button class="active" data-filter="all" data-i="all">Բոլորը</button><button data-filter="sale" data-i="sale">Վաճառք</button><button data-filter="rent" data-i="rent">Վարձակալություն</button></div>
-<div class="grid" id="listings">
-<article class="property" data-type="rent"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80" alt="Ժամանակակից բնակարանի հյուրասենյակ"><div class="pbody"><span class="tag" data-i="rent">Վարձակալություն</span><h3 data-i="sample1">Ժամանակակից բնակարան կենտրոնում</h3><div class="details"><span>2 <span data-i="rooms">սենյակ</span></span><span>Կենտրոն</span></div><div class="price">—</div><div class="sub" data-i="priceAsk">Գինը՝ հարցմամբ</div></div></article>
-<article class="property" data-type="sale"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=80" alt="Լուսավոր բնակարանի ինտերիեր"><div class="pbody"><span class="tag" data-i="sale">Վաճառք</span><h3 data-i="sample2">Լուսավոր բնակարան՝ գեղեցիկ տեսարանով</h3><div class="details"><span>3 <span data-i="rooms">սենյակ</span></span><span>Երևան</span></div><div class="price">—</div><div class="sub" data-i="priceAsk">Գինը՝ հարցմամբ</div></div></article>
-<article class="property" data-type="rent"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=80" alt="Հարմարավետ բնակարանի խոհանոց"><div class="pbody"><span class="tag" data-i="rent">Վարձակալություն</span><h3 data-i="sample3">Հարմարավետ բնակարան ընտանիքի համար</h3><div class="details"><span>3 <span data-i="rooms">սենյակ</span></span><span>Երևան</span></div><div class="price">—</div><div class="sub" data-i="priceAsk">Գինը՝ հարցմամբ</div></div></article>
-</div>
-<p class="sub" style="margin-top:18px" data-i="demoNote">Նշում․ ցուցադրված օրինակները դիզայնի նմուշներ են, ոչ թե իրական հայտարարություններ։ Իրական գույքերը կավելացվեն ձեր տրամադրած տվյալներով։</p>
+<div class="grid" id="listings"></div>
+<p class="sub" id="listingStatus" style="margin-top:18px" data-i="demoNote">Հայտարարությունները բեռնվում են…</p>
 </div></section>
 <section class="about" id="about"><div class="wrap about-grid"><div><div class="eyebrow" data-i="why">ԻՆՉՈՒ AVA</div><h2 data-i="aboutTitle">Անշարժ գույք՝ վստահությամբ</h2><p class="sub" data-i="aboutText">AVA Real Estate-ը օգնում է Երևանում գտնել, վաճառել կամ վարձակալել անշարժ գույք։ Մեր նպատակն է գործընթացը դարձնել պարզ, թափանցիկ և հարմարավետ։</p><div class="features"><div class="feature"><b data-i="f1">Անհատական մոտեցում</b><span class="sub" data-i="f1t">Լուծումներ՝ ըստ ձեր կարիքների։</span></div><div class="feature"><b data-i="f2">Տեղական շուկա</b><span class="sub" data-i="f2t">Երևանի անշարժ գույքի առաջարկներ։</span></div><div class="feature"><b data-i="f3">Աջակցություն</b><span class="sub" data-i="f3t">Ուղեկցում՝ ընտրությունից մինչև գործարք։</span></div></div></div><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85" alt="Ժամանակակից բնակելի ինտերիեր"></div></section>
 <section class="contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow" data-i="getInTouch">ԿԱՊ</div><h2 data-i="contactTitle">Եկեք գտնենք ձեր նոր հասցեն</h2><p data-i="contactText">Կապվեք մեզ հետ՝ բնակարանների վաճառքի, գնման կամ վարձակալության հարցերով։</p></div><div class="contact-card"><p><b>AVA REAL ESTATE</b></p><p>Yerevan, Armenia</p><p>Tel: <a href="tel:+37499199188">+374 99 199188</a></p><p>WhatsApp: <a href="https://wa.me/37499199188" target="_blank" rel="noopener">+374 99 199188</a></p><a class="btn" href="https://wa.me/37499199188" target="_blank" rel="noopener" data-i="writeUs">Գրել WhatsApp-ով</a></div></div></section>
@@ -71,6 +68,40 @@ en:{home:"Home",properties:"Properties",about:"About us",contact:"Contact",eyebr
 function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(dict[l][k])el.textContent=dict[l][k]});}
 document.getElementById("language").addEventListener("change",e=>setLang(e.target.value));
 document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".property").forEach(p=>p.style.display=(b.dataset.filter==="all"||p.dataset.type===b.dataset.filter)?"":"none")}));
+
 document.getElementById("year").textContent=new Date().getFullYear();
+const listingMessages={hy:{empty:"Այս պահին հրապարակված հայտարարություններ չկան։",error:"Հայտարարությունները բեռնել չհաջողվեց։",rooms:"սենյակ",ask:"Գինը՝ հարցմամբ",rent:"Վարձակալություն",sale:"Վաճառք",loading:"Հայտարարությունները բեռնվում են…",setup:"Հայտարարությունները կերևան, երբ Supabase-ը միացված լինի ադմին էջում։"},ru:{empty:"Сейчас опубликованных объявлений нет.",error:"Не удалось загрузить объявления.",rooms:"комн.",ask:"Цена по запросу",rent:"Аренда",sale:"Продажа",loading:"Загрузка объявлений…",setup:"Объявления появятся после подключения Supabase на странице администратора."},en:{empty:"There are no published listings yet.",error:"Could not load listings.",rooms:"rooms",ask:"Price on request",rent:"For rent",sale:"For sale",loading:"Loading listings…",setup:"Listings will appear after Supabase is connected on the admin page."}};
+function currentListingLanguage(){return document.getElementById("language").value||"hy"}
+async function loadPublicListings(){
+ const status=document.getElementById("listingStatus"),grid=document.getElementById("listings");
+ const lang=currentListingLanguage(),msg=listingMessages[lang];
+ const url=localStorage.getItem("ava_sb_url"),key=localStorage.getItem("ava_sb_key");
+ grid.innerHTML="";
+ if(!url||!key){status.textContent=msg.setup;return}
+ try{
+  const sb=window.supabase.createClient(url,key);
+  const {data,error}=await sb.from("properties").select("id,title,type,price,address,rooms,description,images,created_at").order("created_at",{ascending:false});
+  if(error)throw error;
+  if(!data||!data.length){status.textContent=msg.empty;return}
+  status.textContent="";
+  data.forEach(p=>{
+   const article=document.createElement("article");article.className="property";article.dataset.type=p.type;
+   const img=document.createElement("img");img.src=(p.images&&p.images[0])||"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80";img.alt=p.title||"AVA property";
+   const body=document.createElement("div");body.className="pbody";
+   const tag=document.createElement("span");tag.className="tag";tag.textContent=p.type==="rent"?msg.rent:msg.sale;
+   const title=document.createElement("h3");title.textContent=p.title||"";
+   const details=document.createElement("div");details.className="details";
+   if(p.rooms!==null&&p.rooms!==undefined){const r=document.createElement("span");r.textContent=p.rooms+" "+msg.rooms;details.append(r)}
+   if(p.address){const a=document.createElement("span");a.textContent=p.address;details.append(a)}
+   const price=document.createElement("div");price.className="price";price.textContent=p.price||msg.ask;
+   const desc=document.createElement("div");desc.className="sub";desc.textContent=p.description||"";
+   body.append(tag,title,details,price,desc);article.append(img,body);grid.append(article);
+  });
+  const active=document.querySelector(".filters button.active");if(active&&active.dataset.filter!=="all")grid.querySelectorAll(".property").forEach(p=>p.style.display=p.dataset.type===active.dataset.filter?"":"none");
+ }catch(e){status.textContent=msg.error+" "+e.message}
+}
+document.getElementById("language").addEventListener("change",()=>loadPublicListings());
+loadPublicListings();
+
 </script>
 </body></html>
