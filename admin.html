@@ -46,7 +46,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
 <div class="row"><div><label>Գին</label><input id="price" placeholder="Օր․ 250,000 ֏ կամ $120,000"></div><div><label>Հասցե / Թաղամաս</label><input id="address" placeholder="Երևան, Կենտրոն"></div></div>
 <div class="row"><div><label>Սենյակների քանակ</label><input id="rooms" type="number" min="0" step="1"></div><div><label>Նկարներ</label><input id="photos" type="file" accept="image/*" multiple></div></div>
 <label>Նկարագրություն</label><textarea id="description" placeholder="Բնակարանի մանրամասները..."></textarea>
-<p class="muted">Նոր նկարները կբեռնվեն Supabase Storage-ի <b>property-images</b> bucket-ում։ Խորհուրդ է տրվում մեկ նկարը պահել մինչև 5 ՄԲ։</p>
+<p class="muted">Նոր նկարները կբեռնվեն Supabase Storage-ի <b>listing-photos</b> bucket-ում։ Խորհուրդ է տրվում մեկ նկարը պահել մինչև 5 ՄԲ։</p>
 <button id="save" type="submit">Հրապարակել հայտարարությունը</button><button class="secondary" type="button" id="cancelEdit">Չեղարկել խմբագրումը</button>
 </form>
 <div id="status" class="status" role="status">Միացրու Supabase-ը և մուտք գործիր։</div>
@@ -71,16 +71,16 @@ drop policy if exists "Authenticated admins manage properties" on public.propert
 create policy "Authenticated admins manage properties" on public.properties for all to authenticated using (true) with check (true);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('property-images','property-images',true,5242880,array['image/jpeg','image/png','image/webp'])
+values ('listing-photos','listing-photos',true,5242880,array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update set public = true, file_size_limit = 5242880;
 drop policy if exists "Public can view property images" on storage.objects;
-create policy "Public can view property images" on storage.objects for select using (bucket_id = 'property-images');
+create policy "Public can view property images" on storage.objects for select using (bucket_id = 'listing-photos');
 drop policy if exists "Authenticated admins upload property images" on storage.objects;
-create policy "Authenticated admins upload property images" on storage.objects for insert to authenticated with check (bucket_id = 'property-images');
+create policy "Authenticated admins upload property images" on storage.objects for insert to authenticated with check (bucket_id = 'listing-photos');
 drop policy if exists "Authenticated admins update property images" on storage.objects;
-create policy "Authenticated admins update property images" on storage.objects for update to authenticated using (bucket_id = 'property-images') with check (bucket_id = 'property-images');
+create policy "Authenticated admins update property images" on storage.objects for update to authenticated using (bucket_id = 'listing-photos') with check (bucket_id = 'listing-photos');
 drop policy if exists "Authenticated admins delete property images" on storage.objects;
-create policy "Authenticated admins delete property images" on storage.objects for delete to authenticated using (bucket_id = 'property-images');</textarea>
+create policy "Authenticated admins delete property images" on storage.objects for delete to authenticated using (bucket_id = 'listing-photos');</textarea>
 <button class="secondary" id="copySql">Պատճենել SQL-ը</button>
 </section>
 </main>
@@ -120,7 +120,7 @@ $('listingForm').onsubmit=async e=>{
  let urls=[];const id=$('editId').value;let existing=[];
  if(id){const {data,error}=await client.from('properties').select('images').eq('id',id).single();if(error)throw error;existing=data.images||[]}
  else {existing=[]}
- for(const f of $('photos').files){if(f.size>5242880)throw new Error('Նկարի չափը գերազանցում է 5 ՄԲ-ը։');const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safe;const {error}=await client.storage.from('property-images').upload(path,f,{upsert:false,contentType:f.type});if(error)throw error;const {data}=client.storage.from('property-images').getPublicUrl(path);urls.push(data.publicUrl)}
+ for(const f of $('photos').files){if(f.size>5242880)throw new Error('Նկարի չափը գերազանցում է 5 ՄԲ-ը։');const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safe;const {error}=await client.storage.from('listing-photos').upload(path,f,{upsert:false,contentType:f.type});if(error)throw error;const {data}=client.storage.from('listing-photos').getPublicUrl(path);urls.push(data.publicUrl)}
  const record={title:$('title').value.trim(),type:$('type').value,price:$('price').value.trim(),address:$('address').value.trim(),rooms:$('rooms').value?Number($('rooms').value):null,description:$('description').value.trim(),images:[...existing,...urls]};
  let result;if(id)result=await client.from('properties').update(record).eq('id',id);else result=await client.from('properties').insert(record);
  if(result.error)throw result.error;$('listingForm').reset();$('editId').value='';$('save').textContent='Հրապարակել հայտարարությունը';message(id?'Հայտարարությունը թարմացվեց։':'Հայտարարությունը հրապարակվեց։');await loadListings();
