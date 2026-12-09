@@ -44,7 +44,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
 <input type="hidden" id="editId">
 <div class="row"><div><label>Վերնագիր</label><input id="title" required placeholder="Օր․ 2 սենյականոց բնակարան Կենտրոնում"></div><div><label>Գործարքի տեսակ</label><select id="type"><option value="rent">Վարձակալություն</option><option value="sale">Վաճառք</option><option value="daily">Օրավարձով</option></select></div></div>
 <div class="row"><div><label>Գին</label><input id="price" placeholder="Օր․ 250,000 ֏ կամ $120,000"></div><div><label>Հասցե / Թաղամաս</label><input id="address" placeholder="Երևան, Կենտրոն"></div></div>
-<div class="row"><div><label>Սենյակների քանակ</label><input id="rooms" type="number" min="0" step="1"></div><div><label>Նկարներ</label><input id="photos" type="file" accept="image/*" multiple></div></div>
+<div class="row"><div><label>Սենյակների քանակ</label><input id="rooms" type="number" min="0" step="1"></div><div><label>Մակերես (քմ)</label><input id="area_sqm" type="number" min="0" step="0.1"></div></div><div class="row"><div><label>Նկարներ</label><input id="photos" type="file" accept="image/*" multiple></div></div>
 <label>Նկարագրություն</label><textarea id="description" placeholder="Բնակարանի մանրամասները..."></textarea>
 <p class="muted">Նոր նկարները կբեռնվեն Supabase Storage-ի <b>listing-photos</b> bucket-ում։ Խորհուրդ է տրվում մեկ նկարը պահել մինչև 5 ՄԲ։</p>
 <button id="save" type="submit">Հրապարակել հայտարարությունը</button><button class="secondary" type="button" id="cancelEdit">Չեղարկել խմբագրումը</button>
@@ -59,7 +59,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
   type text not null check (type in ('sale','rent','daily')),
   price text,
   address text,
-  rooms integer,
+  rooms integer,\n  area_sqm numeric,
   description text,
   images text[] not null default '{}',
   created_at timestamptz not null default now()
@@ -113,7 +113,7 @@ async function loadListings(){
  const actions=document.createElement('div');actions.className='top-actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Խմբագրել';edit.onclick=()=>editListing(p);const del=document.createElement('button');del.className='danger';del.textContent='Ջնջել';del.onclick=()=>deleteListing(p);actions.append(edit,del);el.append(left,actions);$('items').append(el)});
  if(!data.length)$('items').textContent='Դեռ հայտարարություններ չկան։';
 }
-function editListing(p){$('editId').value=p.id;$('title').value=p.title||'';$('type').value=p.type;$('price').value=p.price||'';$('address').value=p.address||'';$('rooms').value=p.rooms??'';$('description').value=p.description||'';$('photos').value='';$('save').textContent='Պահպանել փոփոխությունները';window.scrollTo({top:0,behavior:'smooth'});message('Խմբագրում ես հայտարարությունը։ Առկա նկարները կպահպանվեն։')}
+function editListing(p){$('editId').value=p.id;$('title').value=p.title||'';$('type').value=p.type;$('price').value=p.price||'';$('address').value=p.address||'';$('rooms').value=p.rooms??'';$('area_sqm').value=p.area_sqm??'';$('description').value=p.description||'';$('photos').value='';$('save').textContent='Պահպանել փոփոխությունները';window.scrollTo({top:0,behavior:'smooth'});message('Խմբագրում ես հայտարարությունը։ Առկա նկարները կպահպանվեն։')}
 $('cancelEdit').onclick=()=>{$('listingForm').reset();$('editId').value='';$('save').textContent='Հրապարակել հայտարարությունը';};
 $('listingForm').onsubmit=async e=>{
  e.preventDefault();if(!client)return;const {data:{session}}=await client.auth.getSession();if(!session){message('Նախ մուտք գործիր։',true);return}
@@ -123,7 +123,7 @@ $('listingForm').onsubmit=async e=>{
  if(id){const {data,error}=await client.from('properties').select('images').eq('id',id).single();if(error)throw error;existing=data.images||[]}
  else {existing=[]}
  for(const f of $('photos').files){if(f.size>5242880)throw new Error('Նկարի չափը գերազանցում է 5 ՄԲ-ը։');const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safe;const {error}=await client.storage.from('listing-photos').upload(path,f,{upsert:false,contentType:f.type});if(error)throw error;const {data}=client.storage.from('listing-photos').getPublicUrl(path);urls.push(data.publicUrl)}
- const record={title:$('title').value.trim(),type:$('type').value,price:$('price').value.trim(),address:$('address').value.trim(),rooms:$('rooms').value?Number($('rooms').value):null,description:$('description').value.trim(),images:[...existing,...urls]};
+ const record={title:$('title').value.trim(),type:$('type').value,price:$('price').value.trim(),address:$('address').value.trim(),rooms:$('rooms').value?Number($('rooms').value):null,area_sqm:$('area_sqm').value?Number($('area_sqm').value):null,description:$('description').value.trim(),images:[...existing,...urls]};
  let result;if(id)result=await client.from('properties').update(record).eq('id',id);else result=await client.from('properties').insert(record);
  if(result.error)throw result.error;$('listingForm').reset();$('editId').value='';$('save').textContent='Հրապարակել հայտարարությունը';message(id?'Հայտարարությունը թարմացվեց։':'Հայտարարությունը հրապարակվեց։');await loadListings();
  }catch(err){message(err.message,true)}finally{$('save').disabled=false}
