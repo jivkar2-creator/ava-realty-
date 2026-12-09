@@ -35,6 +35,7 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 @media(max-width:540px){.grid{grid-template-columns:1fr}.hero{min-height:520px}.hero-content{padding:65px 0}.section-head{display:block}.features{grid-template-columns:1fr}.btn.outline{margin-left:0}.brand b{font-size:25px}}
 .property .photo-wrap{position:relative;overflow:hidden;background:#e8ebe7}.property .photo-wrap img{cursor:zoom-in}.photo-arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:#173d32dd;color:white;width:36px;height:36px;cursor:pointer;font-size:22px}.photo-arrow.prev{left:8px}.photo-arrow.next{right:8px}.photo-count{position:absolute;bottom:8px;right:8px;background:#173d32dd;color:white;border-radius:14px;padding:4px 9px;font-size:12px}.lightbox{position:fixed;inset:0;background:#000e;z-index:1000;display:flex;align-items:center;justify-content:center;padding:50px 12px}.lightbox[hidden]{display:none}.lightbox img{max-width:95vw;max-height:82vh;object-fit:contain}.lightbox button{position:absolute;background:#ffffffdd;border:0;border-radius:8px;padding:8px 13px;font-size:25px;cursor:pointer}.lightbox .close{right:14px;top:12px}.lightbox .back{left:10px;top:50%}.lightbox .forward{right:10px;top:50%}.lightbox .counter{position:absolute;bottom:12px;color:white}
 .fav-btn{position:absolute;top:10px;right:10px;z-index:2;border:0;border-radius:50%;width:40px;height:40px;background:#fff;color:#173d32;font-size:24px;cursor:pointer;box-shadow:0 2px 9px #0003}.fav-btn.saved{color:#d73753}.favorites-toggle{border:1px solid #d7ddd8;background:white;padding:10px 16px;border-radius:30px;cursor:pointer;color:var(--green)}.favorites-toggle.active{background:var(--green);color:white}
+.call-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#173d32;color:white;padding:11px 16px;border-radius:6px;font-weight:bold;margin-top:14px;text-decoration:none}.call-btn:hover{background:#214e40}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -111,7 +112,7 @@ async function loadPublicListings(){
    if(p.address){const a=document.createElement("span");a.textContent=p.address;details.append(a)}
    const price=document.createElement("div");price.className="price";price.textContent=p.price||msg.ask;
    const desc=document.createElement("div");desc.className="sub";desc.textContent=p.description||"";
-   body.append(tag,title,details,price,desc);article.append(wrap,body);grid.append(article);
+   const call=document.createElement("a");call.className="call-btn";call.href="tel:+37499199188";call.textContent="📞 Զանգահարել";call.setAttribute("aria-label","Զանգահարել AVA գործակալություն");body.append(tag,title,details,price,desc,call);article.append(wrap,body);grid.append(article);
   });
   const active=document.querySelector(".filters button.active");updateFavorites();
  }catch(e){status.textContent=msg.error+" "+e.message}
