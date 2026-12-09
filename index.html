@@ -34,6 +34,7 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 @media(max-width:800px){nav{display:none;position:absolute;top:78px;left:0;right:0;background:var(--green);padding:20px;flex-direction:column}.nav.open nav{display:flex}.menu{display:block}.grid{grid-template-columns:repeat(2,1fr)}.about-grid,.contact-grid{grid-template-columns:1fr}.about img{height:280px}}
 @media(max-width:540px){.grid{grid-template-columns:1fr}.hero{min-height:520px}.hero-content{padding:65px 0}.section-head{display:block}.features{grid-template-columns:1fr}.btn.outline{margin-left:0}.brand b{font-size:25px}}
 .property .photo-wrap{position:relative;overflow:hidden;background:#e8ebe7}.property .photo-wrap img{cursor:zoom-in}.photo-arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:#173d32dd;color:white;width:36px;height:36px;cursor:pointer;font-size:22px}.photo-arrow.prev{left:8px}.photo-arrow.next{right:8px}.photo-count{position:absolute;bottom:8px;right:8px;background:#173d32dd;color:white;border-radius:14px;padding:4px 9px;font-size:12px}.lightbox{position:fixed;inset:0;background:#000e;z-index:1000;display:flex;align-items:center;justify-content:center;padding:50px 12px}.lightbox[hidden]{display:none}.lightbox img{max-width:95vw;max-height:82vh;object-fit:contain}.lightbox button{position:absolute;background:#ffffffdd;border:0;border-radius:8px;padding:8px 13px;font-size:25px;cursor:pointer}.lightbox .close{right:14px;top:12px}.lightbox .back{left:10px;top:50%}.lightbox .forward{right:10px;top:50%}.lightbox .counter{position:absolute;bottom:12px;color:white}
+.fav-btn{position:absolute;top:10px;right:10px;z-index:2;border:0;border-radius:50%;width:40px;height:40px;background:#fff;color:#173d32;font-size:24px;cursor:pointer;box-shadow:0 2px 9px #0003}.fav-btn.saved{color:#d73753}.favorites-toggle{border:1px solid #d7ddd8;background:white;padding:10px 16px;border-radius:30px;cursor:pointer;color:var(--green)}.favorites-toggle.active{background:var(--green);color:white}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -53,7 +54,7 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 <section id="properties"><div class="wrap">
 <div class="section-head"><div><div class="eyebrow" data-i="eyebrow2">ՄԵՐ ԱՌԱՋԱՐԿՆԵՐԸ</div><h2 data-i="featured">Ընտրված առաջարկներ</h2><div class="sub" data-i="listingNote">Թարմացվող հայտարարություններ՝ վաճառքի և վարձակալության համար։</div></div></div>
 <div class="filters"><button class="active" data-filter="all" data-i="all">Բոլորը</button><button data-filter="sale" data-i="sale">Վաճառք</button><button data-filter="rent" data-i="rent">Վարձակալություն</button></div>
-<div class="grid" id="listings"></div>
+<button class="favorites-toggle" id="favoritesToggle" type="button">♡ Իմ նախընտրածները (<span id="favCount">0</span>)</button><div class="grid" id="listings" style="margin-top:18px"></div>
 <p class="sub" id="listingStatus" style="margin-top:18px" data-i="demoNote">Հայտարարությունները բեռնվում են…</p>
 </div></section>
 <section class="about" id="about"><div class="wrap about-grid"><div><div class="eyebrow" data-i="why">ԻՆՉՈՒ AVA</div><h2 data-i="aboutTitle">Անշարժ գույք՝ վստահությամբ</h2><p class="sub" data-i="aboutText">AVA Real Estate-ը օգնում է Երևանում գտնել, վաճառել կամ վարձակալել անշարժ գույք։ Մեր նպատակն է գործընթացը դարձնել պարզ, թափանցիկ և հարմարավետ։</p><div class="features"><div class="feature"><b data-i="f1">Անհատական մոտեցում</b><span class="sub" data-i="f1t">Լուծումներ՝ ըստ ձեր կարիքների։</span></div><div class="feature"><b data-i="f2">Տեղական շուկա</b><span class="sub" data-i="f2t">Երևանի անշարժ գույքի առաջարկներ։</span></div><div class="feature"><b data-i="f3">Աջակցություն</b><span class="sub" data-i="f3t">Ուղեկցում՝ ընտրությունից մինչև գործարք։</span></div></div></div><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85" alt="Ժամանակակից բնակելի ինտերիեր"></div></section>
@@ -62,6 +63,9 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 <footer><div class="wrap foot"><span>© <span id="year"></span> AVA REAL ESTATE · YEREVAN</span><span data-i="rights">Բոլոր իրավունքները պաշտպանված են։</span></div></footer>
 <div class="lightbox" id="photoLightbox" hidden role="dialog" aria-modal="true" aria-label="Բնակարանի նկարներ"><button class="close" type="button" aria-label="Փակել">×</button><button class="back" type="button" aria-label="Նախորդ նկարը">❮</button><img alt="Բնակարանի մեծացված նկար"><button class="forward" type="button" aria-label="Հաջորդ նկարը">❯</button><span class="counter"></span></div>
 <script>
+const favStorageKey="ava_favorite_properties";let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem(favStorageKey)||"[]"))}catch(e){}let favoritesOnly=false;
+function updateFavorites(){document.getElementById("favCount").textContent=favorites.size;document.querySelectorAll(".property").forEach(el=>{const btn=el.querySelector(".fav-btn");if(btn){const saved=favorites.has(el.dataset.id);btn.classList.toggle("saved",saved);btn.textContent=saved?"♥":"♡";btn.setAttribute("aria-label",saved?"Հանել նախընտրածներից":"Ավելացնել նախընտրածներին")}const active=document.querySelector(".filters button.active");const type=active?.dataset.filter||"all";el.style.display=(!favoritesOnly||favorites.has(el.dataset.id))&&(type==="all"||el.dataset.type===type)?"":"none"})}
+document.getElementById("favoritesToggle").onclick=()=>{favoritesOnly=!favoritesOnly;const b=document.getElementById("favoritesToggle");b.classList.toggle("active",favoritesOnly);updateFavorites()};
 const lightbox=document.getElementById("photoLightbox");let lightboxPhotos=[],lightboxIndex=0;
 function showLightboxPhoto(){lightbox.querySelector("img").src=lightboxPhotos[lightboxIndex];lightbox.querySelector(".counter").textContent=(lightboxIndex+1)+" / "+lightboxPhotos.length}
 function openLightbox(photos,index){lightboxPhotos=photos;lightboxIndex=index;showLightboxPhoto();lightbox.hidden=false;document.body.style.overflow="hidden"}
@@ -77,7 +81,7 @@ en:{home:"Home",properties:"Properties",about:"About us",contact:"Contact",eyebr
 };
 function setLang(l){document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(dict[l][k])el.textContent=dict[l][k]});}
 document.getElementById("language").addEventListener("change",e=>setLang(e.target.value));
-document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".property").forEach(p=>p.style.display=(b.dataset.filter==="all"||p.dataset.type===b.dataset.filter)?"":"none")}));
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");updateFavorites()}));
 
 document.getElementById("year").textContent=new Date().getFullYear();
 const listingMessages={hy:{empty:"Այս պահին հրապարակված հայտարարություններ չկան։",error:"Հայտարարությունները բեռնել չհաջողվեց։",rooms:"սենյակ",ask:"Գինը՝ հարցմամբ",rent:"Վարձակալություն",sale:"Վաճառք",loading:"Հայտարարությունները բեռնվում են…",setup:"Հայտարարությունները կերևան, երբ Supabase-ը միացված լինի ադմին էջում։"},ru:{empty:"Сейчас опубликованных объявлений нет.",error:"Не удалось загрузить объявления.",rooms:"комн.",ask:"Цена по запросу",rent:"Аренда",sale:"Продажа",loading:"Загрузка объявлений…",setup:"Объявления появятся после подключения Supabase на странице администратора."},en:{empty:"There are no published listings yet.",error:"Could not load listings.",rooms:"rooms",ask:"Price on request",rent:"For rent",sale:"For sale",loading:"Loading listings…",setup:"Listings will appear after Supabase is connected on the admin page."}};
@@ -95,9 +99,9 @@ async function loadPublicListings(){
   if(!data||!data.length){status.textContent=msg.empty;return}
   status.textContent="";
   data.forEach(p=>{
-   const article=document.createElement("article");article.className="property";article.dataset.type=p.type;
+   const article=document.createElement("article");article.className="property";article.dataset.type=p.type;article.dataset.id=p.id;
    const photos=(Array.isArray(p.images)?p.images:[]).filter(x=>typeof x==="string"&&/^https:\/\//.test(x));if(!photos.length)photos.push("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80");
-   let photoIndex=0;const wrap=document.createElement("div");wrap.className="photo-wrap";const img=document.createElement("img");img.src=photos[0];img.alt=p.title||"AVA property";img.onclick=()=>openLightbox(photos,photoIndex);wrap.append(img);
+   let photoIndex=0;const wrap=document.createElement("div");wrap.className="photo-wrap";const img=document.createElement("img");img.src=photos[0];img.alt=p.title||"AVA property";img.onclick=()=>openLightbox(photos,photoIndex);wrap.append(img);const fav=document.createElement("button");fav.type="button";fav.className="fav-btn";fav.onclick=()=>{if(favorites.has(p.id))favorites.delete(p.id);else favorites.add(p.id);localStorage.setItem(favStorageKey,JSON.stringify([...favorites]));updateFavorites()};wrap.append(fav);
    if(photos.length>1){const count=document.createElement("span");count.className="photo-count";const render=()=>{img.src=photos[photoIndex];count.textContent=(photoIndex+1)+" / "+photos.length};for(const [direction,label,delta] of [["prev","Նախորդ նկարը",-1],["next","Հաջորդ նկարը",1]]){const b=document.createElement("button");b.className="photo-arrow "+direction;b.type="button";b.setAttribute("aria-label",label);b.textContent=delta<0?"❮":"❯";b.onclick=()=>{photoIndex=(photoIndex+delta+photos.length)%photos.length;render()};wrap.append(b)}wrap.append(count);render()}
    const body=document.createElement("div");body.className="pbody";
    const tag=document.createElement("span");tag.className="tag";tag.textContent=p.type==="rent"?msg.rent:msg.sale;
@@ -109,7 +113,7 @@ async function loadPublicListings(){
    const desc=document.createElement("div");desc.className="sub";desc.textContent=p.description||"";
    body.append(tag,title,details,price,desc);article.append(wrap,body);grid.append(article);
   });
-  const active=document.querySelector(".filters button.active");if(active&&active.dataset.filter!=="all")grid.querySelectorAll(".property").forEach(p=>p.style.display=p.dataset.type===active.dataset.filter?"":"none");
+  const active=document.querySelector(".filters button.active");updateFavorites();
  }catch(e){status.textContent=msg.error+" "+e.message}
 }
 document.getElementById("language").addEventListener("change",()=>loadPublicListings());
