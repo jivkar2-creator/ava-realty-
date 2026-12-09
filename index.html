@@ -75,7 +75,7 @@ function currentListingLanguage(){return document.getElementById("language").val
 async function loadPublicListings(){
  const status=document.getElementById("listingStatus"),grid=document.getElementById("listings");
  const lang=currentListingLanguage(),msg=listingMessages[lang];
- const url=localStorage.getItem("ava_sb_url"),key=localStorage.getItem("ava_sb_key");
+ const url="https://wzacvflbxsqqadurqxsg.supabase.co",key="sb_publishable_rAzT28iZ0qnMZcUkOkW6xQ_HfB7rYTb";
  grid.innerHTML="";
  if(!url||!key){status.textContent=msg.setup;return}
  try{
