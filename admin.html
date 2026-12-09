@@ -42,7 +42,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
 <h1>Հայտարարությունների կառավարում</h1>
 <form id="listingForm">
 <input type="hidden" id="editId">
-<div class="row"><div><label>Վերնագիր</label><input id="title" required placeholder="Օր․ 2 սենյականոց բնակարան Կենտրոնում"></div><div><label>Գործարքի տեսակ</label><select id="type"><option value="rent">Վարձակալություն</option><option value="sale">Վաճառք</option></select></div></div>
+<div class="row"><div><label>Վերնագիր</label><input id="title" required placeholder="Օր․ 2 սենյականոց բնակարան Կենտրոնում"></div><div><label>Գործարքի տեսակ</label><select id="type"><option value="rent">Վարձակալություն</option><option value="sale">Վաճառք</option><option value="daily">Օրավարձով</option></select></div></div>
 <div class="row"><div><label>Գին</label><input id="price" placeholder="Օր․ 250,000 ֏ կամ $120,000"></div><div><label>Հասցե / Թաղամաս</label><input id="address" placeholder="Երևան, Կենտրոն"></div></div>
 <div class="row"><div><label>Սենյակների քանակ</label><input id="rooms" type="number" min="0" step="1"></div><div><label>Նկարներ</label><input id="photos" type="file" accept="image/*" multiple></div></div>
 <label>Նկարագրություն</label><textarea id="description" placeholder="Բնակարանի մանրամասները..."></textarea>
@@ -56,7 +56,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
 <textarea id="sql" readonly style="min-height:290px">create table if not exists public.properties (
   id uuid primary key default gen_random_uuid(),
   title text not null,
-  type text not null check (type in ('sale','rent')),
+  type text not null check (type in ('sale','rent','daily')),
   price text,
   address text,
   rooms integer,
@@ -109,7 +109,7 @@ async function loadListings(){
  $('items').innerHTML='';
  data.forEach(p=>{const el=document.createElement('div');el.className='item';const img=p.images&&p.images[0]?'<img src="'+p.images[0]+'" alt="">':'';
  const left=document.createElement('div');left.className='item-main';if(img){const im=document.createElement('img');im.src=p.images[0];im.alt='';left.append(im)}
- const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=p.title;const small=document.createElement('small');small.textContent=(p.type==='rent'?'Վարձակալություն':'Վաճառք')+' · '+(p.price||'Գինը նշված չէ')+' · '+(p.address||'');info.append(strong,small);left.append(info);
+ const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=p.title;const small=document.createElement('small');small.textContent=(p.type==='daily'?'Օրավարձով':p.type==='rent'?'Վարձակալություն':'Վաճառք')+' · '+(p.price||'Գինը նշված չէ')+' · '+(p.address||'');info.append(strong,small);left.append(info);
  const actions=document.createElement('div');actions.className='top-actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Խմբագրել';edit.onclick=()=>editListing(p);const del=document.createElement('button');del.className='danger';del.textContent='Ջնջել';del.onclick=()=>deleteListing(p);actions.append(edit,del);el.append(left,actions);$('items').append(el)});
  if(!data.length)$('items').textContent='Դեռ հայտարարություններ չկան։';
 }
