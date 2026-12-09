@@ -132,5 +132,5 @@ $('listingForm').onsubmit=async e=>{
 };
 async function deleteListing(p){if(!confirm('Ջնջե՞լ այս հայտարարությունը։'))return;const {error}=await client.from('properties').delete().eq('id',p.id);if(error){message(error.message,true);return}message('Հայտարարությունը ջնջվեց։');await loadListings()}
 $('copySql').onclick=async()=>{await navigator.clipboard.writeText($('sql').value);$('copySql').textContent='Պատճենված է'};
-(function init(){const u=localStorage.getItem('ava_sb_url')||AVA_SUPABASE_URL,k=localStorage.getItem('ava_sb_key')||AVA_SUPABASE_KEY;$('url').value=u;$('key').value=k;connect()})();
+(function init(){const u=AVA_SUPABASE_URL,k=AVA_SUPABASE_KEY;$('url').value=u;$('key').value=k;connect()})();
 </script></body></html>
