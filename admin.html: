@@ -1,3 +1,161 @@
 const SUPABASE_URL = "https://wzacvflbxsqqadurqxsg.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_rAzT28iZ0qnMZcUkOkW6xQ_HfB7rYTb
 ";
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVA Realty Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f2f5f3;color:#183b2b;padding:20px}
+.container{max-width:950px;margin:auto;background:white;padding:22px;border-radius:12px}
+input,button{padding:12px;margin:6px 0;border-radius:6px}
+input{width:100%;box-sizing:border-box;border:1px solid #ccc}
+button{background:#174d35;color:white;border:0;cursor:pointer}
+.item{border:1px solid #ddd;padding:15px;margin:15px 0;border-radius:8px}
+.item img{width:130px;height:100px;object-fit:cover;margin:5px}
+.status{font-weight:bold}
+#message{margin:12px 0}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>AVA REALTY</h1>
+<h2>Ադմինիստրատորի էջ</h2>
+<div id="login">
+<h3>Մուտք գործել</h3>
+<input id="email" type="email" placeholder="Էլեկտրոնային փոստ">
+<input id="password" type="password" placeholder="Գաղտնաբառ">
+<button id="loginBtn">Մուտք</button>
+</div>
+<div id="panel" hidden>
+<button id="refreshBtn">Թարմացնել հայտարարությունները</button>
+<button id="logoutBtn">Դուրս գալ</button>
+<div id="message"></div>
+<div id="listings"></div>
+</div>
+</div>
+<script>
+const SUPABASE_URL = "ԱՅՍՏԵՂ ԴԻՐ ՔՈ PROJECT URL-Ը";
+const SUPABASE_KEY = "ԱՅՍՏԵՂ ԴԻՐ ՔՈ PUBLISHABLE KEY-Ը";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const loginBox=document.getElementById("login");
+const panel=document.getElementById("panel");
+const message=document.getElementById("message");
+const listingsBox=document.getElementById("listings");
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function loadListings(){
+message.textContent="Բեռնվում է...";
+listingsBox.innerHTML="";
+const {data,error}=await db.from("listings").select("*").order("created_at",{ascending:false});
+if(error){message.textContent="Սխալ՝ "+error.message;return;}
+
+const {data:contacts,error:contactError}=await db.from("listing_contacts").select("listing_id,phone");
+if(contactError){message.textContent="Հեռախոսների բեռնման սխալ՝ "+contactError.message;return;}
+
+const phoneMap={};
+(contacts||[]).forEach(c=>phoneMap[c.listing_id]=c.phone);
+
+message.textContent="Հայտարարությունների քանակը՝ "+data.length;
+if(!data.length){listingsBox.textContent="Դեռ հայտարարություններ չկան։";return;}
+
+data.forEach(item=>{
+const photos=(item.photos||[]).map(path=>{
+const result=db.storage.from("listing-photos").getPublicUrl(path);
+return `<img src="${safe(result.data.publicUrl)}" alt="Նկար">`;
+}).join("");
+
+const div=document.createElement("div");
+div.className="item";
+div.innerHTML=`
+<h3>${safe(item.listing_code||"Կոդ չկա")}</h3>
+<p><b>Գործարք՝</b> ${safe(item.type)}</p>
+<p><b>Հասցե՝</b> ${safe(item.address)}</p>
+<p><b>Գին՝</b> ${safe(item.price)}</p>
+<p><b>Նկարագրություն՝</b> ${safe(item.description)}</p>
+<p><b>Հեռախոս՝</b> ${safe(phoneMap[item.id]||"Չկա")}</p>
+<p class="status"><b>Կարգավիճակ՝</b> ${safe(item.status)}</p>
+<div>${photos}</div>
+<button data-action="publish" data-id="${item.id}">Հրապարակել</button>
+<button data-action="reject" data-id="${item.id}">Մերժել</button>
+<button data-action="edit" data-id="${item.id}">Խմբագրել</button>
+<button data-action="delete" data-id="${item.id}">Ջնջել</button>`;
+listingsBox.appendChild(div);
+});
+}
+
+document.getElementById("loginBtn").onclick=async()=>{
+message.textContent="Մուտք...";
+const {error}=await db.auth.signInWithPassword({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+});
+if(error){alert("Մուտքի սխալ՝ "+error.message);return;}
+loginBox.hidden=true;
+panel.hidden=false;
+await loadListings();
+};
+
+document.getElementById("refreshBtn").onclick=loadListings;
+
+document.getElementById("logoutBtn").onclick=async()=>{
+await db.auth.signOut();
+panel.hidden=true;
+loginBox.hidden=false;
+};
+
+listingsBox.onclick=async(event)=>{
+const button=event.target.closest("button[data-action]");
+if(!button)return;
+const id=Number(button.dataset.id);
+const action=button.dataset.action;
+
+if(action==="publish"||action==="reject"){
+const status=action==="publish"?"published":"rejected";
+const {error}=await db.from("listings").update({status}).eq("id",id);
+if(error)alert(error.message);
+else await loadListings();
+}
+
+if(action==="delete"){
+if(!confirm("Համոզվա՞ծ ես, որ ուզում ես ջնջել հայտարարությունը։"))return;
+const {error}=await db.from("listings").delete().eq("id",id);
+if(error)alert(error.message);
+else await loadListings();
+}
+
+if(action==="edit"){
+const {data:item,error}=await db.from("listings").select("*").eq("id",id).single();
+if(error){alert(error.message);return;}
+const address=prompt("Հասցե",item.address);
+if(address===null)return;
+const price=prompt("Գին",item.price);
+if(price===null)return;
+const description=prompt("Նկարագրություն",item.description||"");
+if(description===null)return;
+const type=prompt("Գործարքի տեսակ",item.type);
+if(type===null)return;
+const {error:updateError}=await db.from("listings").update({address,price,description,type}).eq("id",id);
+if(updateError)alert(updateError.message);
+else await loadListings();
+}
+};
+
+(async()=>{
+const {data}=await db.auth.getSession();
+if(data.session){
+loginBox.hidden=true;
+panel.hidden=false;
+await loadListings();
+}
+})();
+</script>
+</body>
+</html>
