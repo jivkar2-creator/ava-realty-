@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVA | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#173d32;--gold:#c9b27c;--bg:#f4f6f3;--ink:#1d2924;--muted:#68736d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:var(--g);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+header b{letter-spacing:3px;font-size:23px}header small{color:var(--gold);display:block;font-size:10px;letter-spacing:2px;margin-top:5px}
+main{width:min(900px,92%);margin:30px auto}.panel{background:white;padding:24px;border-radius:12px;box-shadow:0 5px 25px #152b2010;margin-bottom:20px}
+h1,h2{color:var(--g);margin-top:0}h1{font-size:26px}h2{font-size:20px}
+label{display:block;font-weight:bold;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #d5ddd7;border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button,.btn{border:0;border-radius:7px;padding:12px 18px;background:var(--g);color:white;font-weight:bold;cursor:pointer;margin-top:14px}
+button.secondary{background:#e9eee9;color:var(--g)}button.danger{background:#a33b35}
+button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.status{padding:12px;border-radius:7px;background:#edf3ee;margin:14px 0;white-space:pre-wrap}.status.error{background:#faeaea;color:#8a2828}
+.item{border-top:1px solid #e5eae6;padding:14px 0;display:flex;justify-content:space-between;gap:15px;align-items:center}.item img{width:74px;height:62px;object-fit:cover;border-radius:6px}
+.item-main{display:flex;gap:12px;align-items:center;min-width:0}.item-main strong{display:block}.item-main small{color:var(--muted)}
+.top-actions{display:flex;gap:8px;align-items:center}.top-actions button{margin:0}
+@media(max-width:600px){.row{grid-template-columns:1fr}.panel{padding:18px}.item{align-items:flex-start}.top-actions{flex-direction:column}.top-actions button{width:100%;margin:0}}
+</style></head>
+<body>
+<header><div><b>AVA</b><small>REAL ESTATE · ADMIN PANEL</small></div><a href="/" style="color:white">← Կայք</a></header>
+<main>
+<section class="panel" id="setup">
+<h1>Միացում Supabase-ին</h1>
+<p class="muted">Մուտքագրիր Supabase Project URL-ը և Publishable/anon public key-ը։ Այս տվյալները պահվում են միայն այս դիտարկչում։ Գաղտնի service_role key երբեք մի տեղադրիր այստեղ։</p>
+<label>Project URL</label><input id="url" placeholder="https://xxxx.supabase.co">
+<label>Publishable key (կամ anon public key)</label><textarea id="key" style="min-height:75px" placeholder="sb_publishable_... կամ eyJ..."></textarea>
+<button id="connect">Միանալ</button><button class="secondary" id="clearConfig">Մաքրել տվյալները</button>
+</section>
+<section class="panel hidden" id="auth">
+<h1>Մուտք ադմինիստրատոր</h1><p class="muted">Մուտք գործիր Supabase Auth-ում նախապես ստեղծված ադմինիստրատորի էլ․ փոստով և գաղտնաբառով։</p>
+<label>Էլ․ փոստ</label><input id="email" type="email" autocomplete="username">
+<label>Գաղտնաբառ</label><input id="password" type="password" autocomplete="current-password">
+<button id="login">Մուտք գործել</button><button class="secondary" id="logout">Դուրս գալ</button>
+</section>
+<section class="panel hidden" id="editor">
+<h1>Հայտարարությունների կառավարում</h1>
+<form id="listingForm">
+<input type="hidden" id="editId">
+<div class="row"><div><label>Վերնագիր</label><input id="title" required placeholder="Օր․ 2 սենյականոց բնակարան Կենտրոնում"></div><div><label>Գործարքի տեսակ</label><select id="type"><option value="rent">Վարձակալություն</option><option value="sale">Վաճառք</option></select></div></div>
+<div class="row"><div><label>Գին</label><input id="price" placeholder="Օր․ 250,000 ֏ կամ $120,000"></div><div><label>Հասցե / Թաղամաս</label><input id="address" placeholder="Երևան, Կենտրոն"></div></div>
+<div class="row"><div><label>Սենյակների քանակ</label><input id="rooms" type="number" min="0" step="1"></div><div><label>Նկարներ</label><input id="photos" type="file" accept="image/*" multiple></div></div>
+<label>Նկարագրություն</label><textarea id="description" placeholder="Բնակարանի մանրամասները..."></textarea>
+<p class="muted">Նոր նկարները կբեռնվեն Supabase Storage-ի <b>property-images</b> bucket-ում։ Խորհուրդ է տրվում մեկ նկարը պահել մինչև 5 ՄԲ։</p>
+<button id="save" type="submit">Հրապարակել հայտարարությունը</button><button class="secondary" type="button" id="cancelEdit">Չեղարկել խմբագրումը</button>
+</form>
+<div id="status" class="status" role="status">Միացրու Supabase-ը և մուտք գործիր։</div>
+<h2>Հրապարակված հայտարարություններ</h2><div id="items"></div>
+</section>
+<section class="panel"><h2>Առաջին կարգավորման SQL</h2><p class="muted">Supabase → SQL Editor-ում գործարկիր այս SQL-ը մեկ անգամ։ Այն ստեղծում է հայտարարությունների աղյուսակը, հանրային դիտման և մուտք գործած ադմինի փոփոխությունների կանոնները, ինչպես նաև նկարների bucket-ը։</p>
+<textarea id="sql" readonly style="min-height:290px">create table if not exists public.properties (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  type text not null check (type in ('sale','rent')),
+  price text,
+  address text,
+  rooms integer,
+  description text,
+  images text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+alter table public.properties enable row level security;
+drop policy if exists "Public can view properties" on public.properties;
+create policy "Public can view properties" on public.properties for select using (true);
+drop policy if exists "Authenticated admins manage properties" on public.properties;
+create policy "Authenticated admins manage properties" on public.properties for all to authenticated using (true) with check (true);
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('property-images','property-images',true,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 5242880;
+drop policy if exists "Public can view property images" on storage.objects;
+create policy "Public can view property images" on storage.objects for select using (bucket_id = 'property-images');
+drop policy if exists "Authenticated admins upload property images" on storage.objects;
+create policy "Authenticated admins upload property images" on storage.objects for insert to authenticated with check (bucket_id = 'property-images');
+drop policy if exists "Authenticated admins update property images" on storage.objects;
+create policy "Authenticated admins update property images" on storage.objects for update to authenticated using (bucket_id = 'property-images') with check (bucket_id = 'property-images');
+drop policy if exists "Authenticated admins delete property images" on storage.objects;
+create policy "Authenticated admins delete property images" on storage.objects for delete to authenticated using (bucket_id = 'property-images');</textarea>
+<button class="secondary" id="copySql">Պատճենել SQL-ը</button>
+</section>
+</main>
+<script>
+let client=null;
+const $=id=>document.getElementById(id);
+function message(s,error=false){$('status').textContent=s;$('status').className='status'+(error?' error':'')}
+function showAuth(){ $('auth').classList.remove('hidden'); $('editor').classList.remove('hidden'); }
+function cfg(){return {url:$('url').value.trim(),key:$('key').value.trim()}}
+async function connect(){
+ const c=cfg(); if(!c.url||!c.key){alert('Լրացրու Project URL-ը և public key-ը։');return}
+ try{client=window.supabase.createClient(c.url,c.key);localStorage.setItem('ava_sb_url',c.url);localStorage.setItem('ava_sb_key',c.key);
+ $('setup').classList.add('hidden');showAuth();const {data:{session}}=await client.auth.getSession();if(session)await loadListings();message('Supabase-ին միացումը հաջողվեց։')}
+ catch(e){message(e.message,true)}
+}
+$('connect').onclick=connect;
+$('clearConfig').onclick=()=>{localStorage.removeItem('ava_sb_url');localStorage.removeItem('ava_sb_key');$('url').value='';$('key').value='';client=null;location.reload()};
+$('login').onclick=async()=>{try{const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadListings();message('Մուտքը հաջողվեց։')}catch(e){message(e.message,true)}};
+$('logout').onclick=async()=>{if(client){await client.auth.signOut();$('items').innerHTML='';message('Դուրս եկար համակարգից։')}};
+async function loadListings(){
+ const {data:{session}}=await client.auth.getSession();if(!session){message('Մուտք գործիր՝ հայտարարությունները կառավարելու համար։');return}
+ const {data,error}=await client.from('properties').select('*').order('created_at',{ascending:false});
+ if(error){message('Չհաջողվեց բեռնել հայտարարությունները։ Ստուգիր SQL կարգավորումները։ '+error.message,true);return}
+ $('items').innerHTML='';
+ data.forEach(p=>{const el=document.createElement('div');el.className='item';const img=p.images&&p.images[0]?'<img src="'+p.images[0]+'" alt="">':'';
+ const left=document.createElement('div');left.className='item-main';if(img){const im=document.createElement('img');im.src=p.images[0];im.alt='';left.append(im)}
+ const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=p.title;const small=document.createElement('small');small.textContent=(p.type==='rent'?'Վարձակալություն':'Վաճառք')+' · '+(p.price||'Գինը նշված չէ')+' · '+(p.address||'');info.append(strong,small);left.append(info);
+ const actions=document.createElement('div');actions.className='top-actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Խմբագրել';edit.onclick=()=>editListing(p);const del=document.createElement('button');del.className='danger';del.textContent='Ջնջել';del.onclick=()=>deleteListing(p);actions.append(edit,del);el.append(left,actions);$('items').append(el)});
+ if(!data.length)$('items').textContent='Դեռ հայտարարություններ չկան։';
+}
+function editListing(p){$('editId').value=p.id;$('title').value=p.title||'';$('type').value=p.type;$('price').value=p.price||'';$('address').value=p.address||'';$('rooms').value=p.rooms??'';$('description').value=p.description||'';$('photos').value='';$('save').textContent='Պահպանել փոփոխությունները';window.scrollTo({top:0,behavior:'smooth'});message('Խմբագրում ես հայտարարությունը։ Առկա նկարները կպահպանվեն։')}
+$('cancelEdit').onclick=()=>{$('listingForm').reset();$('editId').value='';$('save').textContent='Հրապարակել հայտարարությունը';};
+$('listingForm').onsubmit=async e=>{
+ e.preventDefault();if(!client)return;const {data:{session}}=await client.auth.getSession();if(!session){message('Նախ մուտք գործիր։',true);return}
+ $('save').disabled=true;
+ try{
+ let urls=[];const id=$('editId').value;let existing=[];
+ if(id){const {data,error}=await client.from('properties').select('images').eq('id',id).single();if(error)throw error;existing=data.images||[]}
+ else {existing=[]}
+ for(const f of $('photos').files){if(f.size>5242880)throw new Error('Նկարի չափը գերազանցում է 5 ՄԲ-ը։');const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safe;const {error}=await client.storage.from('property-images').upload(path,f,{upsert:false,contentType:f.type});if(error)throw error;const {data}=client.storage.from('property-images').getPublicUrl(path);urls.push(data.publicUrl)}
+ const record={title:$('title').value.trim(),type:$('type').value,price:$('price').value.trim(),address:$('address').value.trim(),rooms:$('rooms').value?Number($('rooms').value):null,description:$('description').value.trim(),images:[...existing,...urls]};
+ let result;if(id)result=await client.from('properties').update(record).eq('id',id);else result=await client.from('properties').insert(record);
+ if(result.error)throw result.error;$('listingForm').reset();$('editId').value='';$('save').textContent='Հրապարակել հայտարարությունը';message(id?'Հայտարարությունը թարմացվեց։':'Հայտարարությունը հրապարակվեց։');await loadListings();
+ }catch(err){message(err.message,true)}finally{$('save').disabled=false}
+};
+async function deleteListing(p){if(!confirm('Ջնջե՞լ այս հայտարարությունը։'))return;const {error}=await client.from('properties').delete().eq('id',p.id);if(error){message(error.message,true);return}message('Հայտարարությունը ջնջվեց։');await loadListings()}
+$('copySql').onclick=async()=>{await navigator.clipboard.writeText($('sql').value);$('copySql').textContent='Պատճենված է'};
+(function init(){const u=localStorage.getItem('ava_sb_url'),k=localStorage.getItem('ava_sb_key');if(u&&k){$('url').value=u;$('key').value=k;connect()}})();
+</script></body></html>
