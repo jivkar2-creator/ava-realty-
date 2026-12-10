@@ -117,8 +117,8 @@ async function loadPublicListings(){
  if(!url||!key){status.textContent=msg.setup;return}
  try{
   const sb=window.supabase.createClient(url,key);
-  let {data,error}=await sb.from("properties").select("id,title,type,price,address,rooms,area_sqm,floor,total_floors,property_kind,description,images,created_at,property_code,building_type,is_new_build,has_elevator,furniture_type,balcony_type,appliances,window_views,wheelchair_accessible,ceiling_height,parking_type,land_area_sqm,bathrooms").order("created_at",{ascending:false});
-  if(error&&/land_area_sqm/.test(error.message)){({data,error}=await sb.from("properties").select("id,title,type,price,address,rooms,area_sqm,floor,total_floors,property_kind,description,images,created_at,property_code,building_type,is_new_build,has_elevator,furniture_type,balcony_type,appliances,window_views,wheelchair_accessible,ceiling_height,parking_type").order("created_at",{ascending:false}));}if(error)throw error;
+  let {data,error}=await sb.from("properties").select("id,title,type,price,address,rooms,area_sqm,floor,total_floors,property_kind,description,images,created_at,property_code,building_type,is_new_build,has_elevator,furniture_type,balcony_type,appliances,window_views,wheelchair_accessible,ceiling_height,parking_type,land_area_sqm,bathrooms").is("deleted_at",null).order("created_at",{ascending:false});
+  if(error&&/land_area_sqm/.test(error.message)){({data,error}=await sb.from("properties").select("id,title,type,price,address,rooms,area_sqm,floor,total_floors,property_kind,description,images,created_at,property_code,building_type,is_new_build,has_elevator,furniture_type,balcony_type,appliances,window_views,wheelchair_accessible,ceiling_height,parking_type").is("deleted_at",null).order("created_at",{ascending:false}));}if(error)throw error;
   if(!data||!data.length){status.textContent=msg.empty;return}
   status.textContent="";
   data.forEach(p=>{
