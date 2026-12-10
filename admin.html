@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
 <section class="panel hidden" id="auth">
 <h1>Մուտք ադմինիստրատոր</h1><p class="muted">Մուտք գործիր Supabase Auth-ում նախապես ստեղծված ադմինիստրատորի էլ․ փոստով և գաղտնաբառով։</p>
 <label>Էլ․ փոստ</label><input id="email" type="email" autocomplete="username">
-<label>Գաղտնաբառ</label><input id="password" type="password" autocomplete="current-password">
+<label>Գաղտնաբառ</label><input id="password" type="password" autocomplete="current-password"><label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input id="rememberLogin" type="checkbox" style="width:auto;margin:0"> Հիշել ինձ այս սարքում</label>
 <button id="login">Մուտք գործել</button><button class="secondary" id="logout">Դուրս գալ</button>
 </section>
 <section class="panel hidden" id="editor">
@@ -102,14 +102,14 @@ function showAuth(){ $('auth').classList.remove('hidden'); $('editor').classList
 function cfg(){return {url:$('url').value.trim(),key:$('key').value.trim()}}
 async function connect(){
  const c=cfg(); if(!c.url||!c.key){alert('Լրացրու Project URL-ը և public key-ը։');return}
- try{client=window.supabase.createClient(c.url,c.key);localStorage.setItem('ava_sb_url',c.url);localStorage.setItem('ava_sb_key',c.key);
- $('setup').classList.add('hidden');showAuth();const {data:{session}}=await client.auth.getSession();if(session)await loadListings();await privateAccess();message('Supabase-ին միացումը հաջողվեց։')}
+ try{$('rememberLogin').checked=localStorage.getItem('ava_remember_login')==='yes';$('email').value=$('rememberLogin').checked?(localStorage.getItem('ava_login_email')||''):'';const authStorage={getItem:k=>localStorage.getItem('ava_remember_login')==='yes'?localStorage.getItem(k):sessionStorage.getItem(k),setItem:(k,v)=>{const keep=localStorage.getItem('ava_remember_login')==='yes';(keep?sessionStorage:localStorage).removeItem(k);(keep?localStorage:sessionStorage).setItem(k,v)},removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)}};client=window.supabase.createClient(c.url,c.key,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true}});localStorage.setItem('ava_sb_url',c.url);localStorage.setItem('ava_sb_key',c.key);
+ $('setup').classList.add('hidden');showAuth();const {data:{session}}=await client.auth.getSession();if(session){$('auth').classList.add('hidden');await loadListings();}await privateAccess();message('Supabase-ին միացումը հաջողվեց։')}
  catch(e){message(e.message,true)}
 }
 $('connect').onclick=connect;
 $('clearConfig').onclick=()=>{localStorage.removeItem('ava_sb_url');localStorage.removeItem('ava_sb_key');$('url').value='';$('key').value='';client=null;location.reload()};
-$('login').onclick=async()=>{try{const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadListings();await privateAccess();message('Մուտքը հաջողվեց։')}catch(e){message(e.message,true)}};
-$('logout').onclick=async()=>{if(client){await client.auth.signOut();clearPrivate();$('privateNotes').hidden=true;$('items').innerHTML='';message('Դուրս եկար համակարգից։')}};
+$('login').onclick=async()=>{try{localStorage.setItem('ava_remember_login',$('rememberLogin').checked?'yes':'no');if($('rememberLogin').checked)localStorage.setItem('ava_login_email',$('email').value.trim());else localStorage.removeItem('ava_login_email');const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';$('auth').classList.add('hidden');await loadListings();await privateAccess();message('Մուտքը հաջողվեց։')}catch(e){message(e.message,true)}};
+$('logout').onclick=async()=>{if(client){await client.auth.signOut();$('auth').classList.remove('hidden');$('password').value='';clearPrivate();$('privateNotes').hidden=true;$('items').innerHTML='';message('Դուրս եկար համակարգից։')}};
 async function loadListings(){
  const {data:{session}}=await client.auth.getSession();if(!session){message('Մուտք գործիր՝ հայտարարությունները կառավարելու համար։');return}
  const {data,error}=await client.from('properties').select('*').order('created_at',{ascending:false});
