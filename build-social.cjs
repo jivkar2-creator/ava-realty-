@@ -1,0 +1,1 @@
+const sharp=require('sharp');sharp('ava-social.svg').png().toFile('ava-social.png').catch(e=>{console.error(e);process.exitCode=1});
