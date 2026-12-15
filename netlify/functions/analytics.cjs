@@ -17,14 +17,15 @@ if(!t.ok)return reply(502,{error:'Google authentication failed'});
 const token=(await t.json()).access_token;
 async function report(method,body){const res=await fetch('https://analyticsdata.googleapis.com/v1beta/properties/'+p+':'+method,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw Error('Analytics API '+res.status);return (await res.json()).rows||[]}
 const metrics=[{name:'screenPageViews'},{name:'activeUsers'}];
-const [today,month,week,live,countries,pages]=await Promise.all([
+const [today,month,week,live,countries,pages,all]=await Promise.all([
 report('runReport',{dateRanges:[{startDate:'today',endDate:'today'}],metrics}),
 report('runReport',{dateRanges:[{startDate:'30daysAgo',endDate:'today'}],metrics}),
 report('runReport',{dateRanges:[{startDate:'6daysAgo',endDate:'today'}],metrics}),
 report('runRealtimeReport',{metrics:[{name:'activeUsers'}]}),
 report('runReport',{dateRanges:[{startDate:'6daysAgo',endDate:'today'}],dimensions:[{name:'country'}],metrics:[{name:'activeUsers'}],orderBys:[{metric:{metricName:'activeUsers'},desc:true}],limit:20}),
-report('runReport',{dateRanges:[{startDate:'6daysAgo',endDate:'today'}],dimensions:[{name:'pagePathPlusQueryString'}],metrics:[{name:'screenPageViews'}],dimensionFilter:{filter:{fieldName:'pagePathPlusQueryString',stringFilter:{matchType:'BEGINS_WITH',value:'/property.html'}}},orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:20})]);
+report('runReport',{dateRanges:[{startDate:'6daysAgo',endDate:'today'}],dimensions:[{name:'pagePathPlusQueryString'}],metrics:[{name:'screenPageViews'}],dimensionFilter:{filter:{fieldName:'pagePathPlusQueryString',stringFilter:{matchType:'BEGINS_WITH',value:'/property.html'}}},orderBys:[{metric:{metricName:'screenPageViews'},desc:true}],limit:20}),
+report('runReport',{dateRanges:[{startDate:'2020-01-01',endDate:'today'}],metrics:[{name:'screenPageViews'}]})]);
 const n=(r,i=0)=>Number(r[0]?.metricValues?.[i]?.value||0),rows=r=>r.map(x=>({name:x.dimensionValues[0].value,count:Number(x.metricValues[0].value)}));
-return reply(200,{todayViews:n(today),todayUsers:n(today,1),monthViews:n(month),weekViews:n(week),weekUsers:n(week,1),live:n(live),countries:rows(countries),pages:rows(pages)});
+return reply(200,{allViews:n(all),todayViews:n(today),todayUsers:n(today,1),monthViews:n(month),weekViews:n(week),weekUsers:n(week,1),live:n(live),countries:rows(countries),pages:rows(pages)});
 }catch(e){return reply(502,{error:/^Analytics API \d+$/.test(e.message)?e.message:'Analytics connection failed'});}
 };
