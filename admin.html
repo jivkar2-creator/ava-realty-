@@ -60,7 +60,7 @@ button:disabled{opacity:.5;cursor:wait}.hidden{display:none}.muted{color:var(--m
 <div id="status" class="status" role="status">Միացրու Supabase-ը և մուտք գործիր։</div>
 
 </section>
-<section class="panel"><h2>Առաջին կարգավորման SQL</h2><p class="muted">Supabase → SQL Editor-ում գործարկիր այս SQL-ը մեկ անգամ։ Այն ստեղծում է հայտարարությունների աղյուսակը, հանրային դիտման և մուտք գործած ադմինի փոփոխությունների կանոնները, ինչպես նաև նկարների bucket-ը։</p>
+<section class="panel" hidden style="display:none"><h2>Առաջին կարգավորման SQL</h2><p class="muted">Supabase → SQL Editor-ում գործարկիր այս SQL-ը մեկ անգամ։ Այն ստեղծում է հայտարարությունների աղյուսակը, հանրային դիտման և մուտք գործած ադմինի փոփոխությունների կանոնները, ինչպես նաև նկարների bucket-ը։</p>
 <textarea id="sql" readonly style="min-height:290px">create table if not exists public.properties (
   id uuid primary key default gen_random_uuid(),
   title text not null,
