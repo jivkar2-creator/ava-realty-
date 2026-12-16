@@ -3,3 +3,15 @@
 
 [build.processing]
   skip_processing = false
+
+[[edge_functions]]
+  function = "social"
+  path = "/"
+
+[[edge_functions]]
+  function = "social"
+  path = "/index.html"
+
+[[edge_functions]]
+  function = "social"
+  path = "/property.html"
