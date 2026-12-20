@@ -15,3 +15,7 @@
 [[edge_functions]]
   function = "social"
   path = "/property.html"
+
+[[edge_functions]]
+  function = "sitemap"
+  path = "/sitemap.xml"
