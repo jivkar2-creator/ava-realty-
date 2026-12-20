@@ -14,10 +14,10 @@ export default async (request, context) => {
  html=html.replace(/<title[^>]*>[\s\S]*?<\/title>/i,'<title>'+esc(title+' | AVA Realty')+'</title>');
  html=html.replace(/<meta\s+name=["']description["'][^>]*>/gi,'').replace(/<link\s+rel=["']canonical["'][^>]*>/gi,'');
  const extra='<meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(canonical)+'">';
- if(/<head[^>]*>/i.test(html))html=html.replace(/<head[^>]*>/i,m=>m+extra);else html=html.replace(/<html[^>]*>/i,m=>m+'<head>'+extra+'</head>');
+ if(/<head[^>]*>/i.test(html))html=html.replace(/<head[^>]*>/i,m=>m+extra);else html=html.replace(/<html[^>]*>/i,m=>m+'<head>'+extra).replace(/<style|<header|<body/i,m=>'</head>'+m);
  }
  html=html.replace(/<meta\s+property=["']og:[^>]+>/gi,'');
- const tags=Object.entries({'og:type':'website','og:title':title,'og:description':description,'og:url':listing?'https://avarealty.am/property.html?id='+encodeURIComponent(id):'https://avarealty.am/','og:image':image}).map(([k,v])=>'<meta property="'+k+'" content="'+esc(v)+'">').join('');
+ const tags=Object.entries({'og:type':'website','og:title':title,'og:description':description,'og:url':listing?'https://avarealty.am/property.html?id='+encodeURIComponent(id):'https://avarealty.am/','og:image':image,'og:image:secure_url':image,'og:site_name':'AVA Realty'}).map(([k,v])=>'<meta property="'+k+'" content="'+esc(v)+'">').join('');
  if(/<head[^>]*>/i.test(html))html=html.replace(/<head[^>]*>/i,m=>m+tags);else html=html.replace(/<html[^>]*>/i,m=>m+'<head>'+tags+'</head>');
  const headers=new Headers(response.headers);headers.delete('content-length');headers.delete('content-encoding');headers.delete('etag');return new Response(html,{status:response.status,headers});
 };
