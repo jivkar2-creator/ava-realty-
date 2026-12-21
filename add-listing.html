@@ -1,41 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hy">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AVA - Հայտարարություն</title>
+<meta name="robots" content="noindex, follow">
+<title>AVA Realty | Հայտարարությունների տեղադրում</title>
 <style>
-body{font-family:Arial;background:#f2f5f2;padding:20px;color:#183b2b}
-.container{max-width:600px;margin:auto;background:white;padding:25px;border-radius:12px}
-input,select,textarea{width:100%;padding:13px;margin:8px 0 18px;box-sizing:border-box;border:1px solid #ccc;border-radius:6px}
-button{background:#174d35;color:white;padding:15px;border:0;border-radius:7px;width:100%;font-size:17px}
+body{margin:0;padding:24px;background:#f2f5f2;color:#183b2b;font:16px/1.65 Arial,sans-serif}
+main{max-width:600px;margin:48px auto;padding:24px;background:#fff;border-radius:12px;box-sizing:border-box}
+h1{font-size:26px;margin:0 0 16px}
+a{display:inline-block;margin-top:10px;padding:10px 18px;background:#174d35;color:white;border-radius:6px;text-decoration:none}
+a:focus-visible{outline:3px solid #ad8b39;outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="container">
-<h1>AVA REALTY</h1>
-<h2>Ուղարկել հայտարարություն</h2>
-<form name="listing" method="POST" data-netlify="true" enctype="multipart/form-data">
-<input type="hidden" name="form-name" value="listing">
-<label>Անուն, ազգանուն</label>
-<input type="text" name="name" required>
-<label>Հեռախոսահամար</label>
-<input type="tel" name="phone" required>
-<label>Գործարքի տեսակ</label>
-<select name="type">
-<option>Վաճառք</option>
-<option>Վարձակալություն</option>
-</select>
-<label>Հասցե</label>
-<input type="text" name="address" required>
-<label>Գին</label>
-<input type="text" name="price" required>
-<label>Նկարագրություն</label>
-<textarea name="description" rows="5" required></textarea>
-<label>Նկարներ</label>
-<input type="file" name="photos" accept="image/*" multiple>
-<button type="submit">Ուղարկել հայտարարությունը</button>
-</form>
-</div>
+<main>
+<h1>AVA Realty</h1>
+<p>Հայտարարությունները տեղադրում են միայն AVA Realty-ի լիազորված աշխատակիցները։</p>
+<p>Փնտրո՞ւմ եք գույք։ Դիտեք առաջարկները կամ օգտվեք «Պատվիրեք գույք» հնարավորությունից։</p>
+<a href="/#properties">Դիտել առաջարկները</a>
+</main>
 </body>
 </html>
