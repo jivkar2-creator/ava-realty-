@@ -15,8 +15,17 @@ if(event.httpMethod==='POST'){
 if(event.headers.origin!=='https://avarealty.am')return reply(403,{error:'Forbidden origin'});
 let body;try{body=JSON.parse(event.body||'{}')}catch{return reply(400,{error:'Invalid JSON'})}
 const message=typeof body.message==='string'?body.message.trim():'';
-if(!message||message.length>10000)return reply(400,{error:'Invalid message'});
-const res=await fetch('https://graph.facebook.com/v27.0/'+page.id+'/feed',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({message}),signal:AbortSignal.timeout(8000)});
+if((!message&&!body.photo)||message.length>10000)return reply(400,{error:'Invalid message'});
+let res;
+if(body.photo){
+if(typeof body.photo!=='string'||body.photo.length>4000000)return reply(400,{error:'Invalid photo size'});
+const m=/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/]+={0,2})$/.exec(body.photo);
+if(!m)return reply(400,{error:'Invalid photo format'});
+const bytes=Buffer.from(m[2],'base64');
+if(bytes.length>3000000||!(m[1]==='jpeg'?bytes[0]===255&&bytes[1]===216:bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))))return reply(400,{error:'Invalid photo'});
+const form=new FormData();form.append('source',new Blob([bytes],{type:'image/'+m[1]}),'photo.'+(m[1]==='jpeg'?'jpg':'png'));form.append('message',message);
+res=await fetch('https://graph.facebook.com/v27.0/'+page.id+'/photos',{method:'POST',headers:{Authorization:'Bearer '+token},body:form,signal:AbortSignal.timeout(20000)});
+}else res=await fetch('https://graph.facebook.com/v27.0/'+page.id+'/feed',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({message}),signal:AbortSignal.timeout(8000)});
 const data=await res.json();if(!res.ok||data.error)return reply(502,{error:'Facebook publish failed',code:data.error?.code||res.status});
 return reply(200,{published:true,id:data.id});
 }
