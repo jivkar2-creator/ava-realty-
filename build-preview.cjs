@@ -1,4 +1,4 @@
-// Publish only the allowlisted output. Live builds require an explicit, non-secret switch.
+// Publish only the allowlisted output. Live pages are bundled outside the static directory for the custom host only.
 const fs = require('node:fs');
 const out = 'cf-preview';
 fs.rmSync(out, {recursive:true, force:true});
@@ -313,13 +313,14 @@ if(trial.includes('komoot.io')||!trial.includes('function trialClient')||trial.i
    trial.includes('id="sql"')||trial.includes('id="avaInbox"')||!trial.includes('id="avaCategoryPicker"')||
    trial.includes('client=window.supabase')||trial.includes('for(const permanent of [false,true]'))throw Error('Review editor isolation');
 fs.writeFileSync(out+'/admin-test.html',trial);
-fs.appendFileSync(out+'/_headers','/admin-test\\n  Cache-Control: no-store\\n/admin-test.html\\n  Cache-Control: no-store\\n');
+fs.appendFileSync(out+'/_headers','/admin-test\n  Cache-Control: no-store\n/admin-test.html\n  Cache-Control: no-store\n');
 
 // Generate the PNG from the same SVG as the original build.
 require('sharp')('ava-social.svg').png().toFile(out+'/ava-social.png')
   .catch(error=>{console.error(error);process.exitCode=1});
-if(process.env.AVA_LIVE==='1'){
-  if(process.env.CF_PAGES_BRANCH!=='cloudflare-preview')throw Error('Unexpected branch for live build');
+// The Pages build runs before Functions are bundled. Never put the live HTML
+// into the public static directory or expose a second path on the preview.
+const livePages = {};
   for(const file of ['index.html','property.html','admin.html','listing-review.html','facebook-admin.html']){
     let html=fs.readFileSync(file,'utf8')
       .replaceAll('/.netlify/functions/analytics','/api/analytics')
@@ -332,11 +333,9 @@ if(process.env.AVA_LIVE==='1'){
         .replace(part("$('copySql').onclick=", '(function init()'),'');
       if(html.includes('id="sql"')||html.includes('await moveLegacyCommission(p)'))throw Error('Review live editor');
     }
-    fs.writeFileSync(out+'/'+file,html);
+    const route=file==='index.html'?'/':'/'+file.slice(0,-5);
+    livePages[route]=html;
   }
-  fs.rmSync(out+'/admin-test.html');
-  fs.writeFileSync(out+'/_headers',fs.readFileSync('_headers','utf8'));
-  fs.writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /admin\nDisallow: /listing-review\nDisallow: /facebook-admin\nDisallow: /api/\nSitemap: https://avarealty.am/sitemap.xml\n');
-}else{
-  fs.writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /\n');
-}
+livePages['/robots.txt']='User-agent: *\nDisallow: /admin\nDisallow: /listing-review\nDisallow: /facebook-admin\nDisallow: /api/\nSitemap: https://avarealty.am/sitemap.xml\n';
+fs.writeFileSync('cloudflare/live-pages.js','export default '+JSON.stringify(livePages)+';\n');
+fs.writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /\n');

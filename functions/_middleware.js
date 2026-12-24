@@ -1,3 +1,4 @@
+import livePages from '../cloudflare/live-pages.js';
 import social from '../netlify/edge-functions/social.js';
 import sitemap from '../netlify/edge-functions/sitemap.js';
 import catalog from '../netlify/edge-functions/catalog.js';
@@ -8,11 +9,24 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const path = url.pathname;
   const env=context.env||{};
-  const live=env.AVA_LIVE==='1' && url.hostname==='avarealty.am';
-  if(env.AVA_LIVE==='1' && url.hostname==='www.avarealty.am'){
+  const live=url.hostname==='avarealty.am';
+  if(url.hostname==='www.avarealty.am'){
     url.hostname='avarealty.am';return Response.redirect(url.toString(),308);
   }
-  if(env.AVA_LIVE==='1' && !live)return new Response('Not found',{status:404});
+  // Live traffic uses the canonical host. Every pages.dev alias stays in preview mode.
+  const route=path==='/index.html'?'/':path.replace(/\.html$/,'');
+  function servePage(){
+    if(!live)return context.next();
+    if(Object.hasOwn(livePages,route)){
+      return new Response(livePages[route],{headers:{
+        'Content-Type':route==='/robots.txt'?'text/plain; charset=utf-8':'text/html; charset=utf-8',
+        'Cache-Control':'no-store'
+      }});
+    }
+    if(['/favicon.svg','/ava-social.png','/ava-social.svg'].includes(path))return context.next();
+    if(path==='/favicon.ico')return Response.redirect(new URL('/favicon.svg',url).href,302);
+    return new Response('Not found',{status:404});
+  }
   if(path==='/api/analytics'||path==='/api/facebook'){
     const service=path.slice(5);
     if(request.method!=='GET' && !(live&&service==='facebook'&&request.method==='POST')){
@@ -34,11 +48,12 @@ export async function onRequest(context) {
     // Pages redirects .html to the extensionless asset. The shared renderer expects .html.
     if (path === '/property') url.pathname = '/property.html';
     response = await social(new Request(url.toString()), {
-      next: () => context.next()
+      next: servePage
     });
-  } else response=await context.next();
+  } else response=await servePage();
   const headers = new Headers(response.headers);
   headers.delete('Netlify-CDN-Cache-Control');
+  if(live)headers.delete('X-Robots-Tag');
   if(!live || /^\/(admin|listing-review|facebook-admin)(\.html)?\/?$/.test(path)){
     headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
