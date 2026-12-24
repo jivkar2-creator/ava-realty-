@@ -38,7 +38,7 @@ fs.writeFileSync(out+'/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n  X-Con
 fs.writeFileSync(out+'/404.html','404');
 
 // Reuse the actual login controls, listing cards and search on the preview.
-// Exclude editor, data migrations, trash, private notes, inbox and analytics.
+// Keep data migrations, private notes and writes out of the reporting page.
 const admin = fs.readFileSync('admin.html','utf8');
 function part(start,end) {
   const i=admin.indexOf(start), j=admin.indexOf(end,i+start.length);
@@ -49,14 +49,15 @@ const readOnly = `<!doctype html><html lang="hy"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>AVA Realty · Փորձնական որոնում</title>
 ${part('<style>','</style>')}</style>
-<style>[hidden]{display:none!important}.item-main img{width:90px;height:65px;object-fit:cover}#status{padding:8px}#items a{color:#173d32}#adminSearchTop{padding:12px}</style>
+<style>[hidden]{display:none!important}.item-main img{width:90px;height:65px;object-fit:cover}#status{padding:8px}#items a{color:#173d32}#adminSearchTop{padding:12px}.trialNav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:20px}.trialNav a{color:#173d32;padding:8px}#reports{padding:14px;background:#f5f7f4;border-radius:12px;margin-bottom:18px}#closeReport{float:right}#reportBody{overflow-wrap:anywhere}#reportBody button{margin:4px 5px 4px 0}#reportBody table{width:100%;font-size:14px;border-collapse:collapse;background:white}#reportBody td,#reportBody th{text-align:left;padding:11px 8px;border-bottom:1px solid #ddd}#reportBody .bubble{white-space:pre-wrap;background:white;padding:14px;border-radius:10px;margin:6px 0 14px}#reportBody .thread{display:block;text-align:left;width:100%;background:white;color:#173d32;border:1px solid #cadbd1}#reportBody .scroll{overflow:auto}#reportBody h2{padding-top:12px}@media(max-width:560px){main{width:96%}.panel{padding:12px}.trialNav button{font-size:13px;padding:10px}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 ${part('<body>','<section class="panel" id="setup">')}
-<p class="panel">Փորձնական տարբերակ · Միայն դիտում և որոնում</p>
+<p class="panel">Փորձնական տարբերակ · Նամակներն ու վիճակագրությունը հասանելի են միայն դիտման համար։</p>
 <p role="status" id="status"></p>
 <section class="panel" ${part('id="auth">','<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input id="rememberLogin"')}
 <button id="login">Մուտք գործել</button></section>
-<section id="editor" class="panel" hidden><button id="logout">Դուրս գալ</button>
+<section id="editor" class="panel" hidden><nav class="trialNav"><button id="openMail">Նամակներ</button><button id="openStats">Վիճակագրություն</button><a href="/admin-test" target="_blank" rel="noopener">Փորձնական խմբագրում ↗</a><button id="logout" class="secondary">Դուրս գալ</button></nav>
+<section id="reports" hidden><button class="secondary" id="closeReport">Փակել</button><div id="reportBody" aria-live="polite"></div></section>
 ${part('<section id="adminSearchTop">','<details id="avaTrash"')}</section>
 <p id="count" aria-live="polite"></p></section></main>
 <script>
@@ -68,13 +69,96 @@ const client=window.supabase.createClient(AVA_SUPABASE_URL,AVA_SUPABASE_KEY,{
  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'ava-preview-readonly'}
 });
 ${admin.match(/function avaAdminSearch\(\).*/)[0]}
+let catalogRows=[], revision=0;
+const report=$('reportBody');
+function element(tag,text,cls){
+ const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;
+}
+function control(label,callback,cls){
+ const el=element('button',label,cls);el.onclick=callback;return el;
+}
+function closeReport(){
+ revision++;report.replaceChildren();$('reports').hidden=true;
+}
+$('closeReport').onclick=closeReport;
+async function display(title,render){
+ const current=++revision;
+ $('reports').hidden=false;
+ report.replaceChildren(element('h2',title),element('p','Բեռնվում է…'));
+ try{
+  const view=await render();
+  if(current===revision)report.replaceChildren(element('h2',title),view);
+ }catch{
+  if(current===revision)report.replaceChildren(element('h2',title),element('p','Տվյալները չբեռնվեցին։ Փորձեք կրկին կամ նորից մուտք գործեք։'));
+ }
+}
+async function pages(query){
+ const rows=[];
+ for(let i=0;;i+=500){
+  const {data,error}=await query().range(i,i+499);
+  if(error)throw error;
+  rows.push(...data);
+  if(data.length<500)return rows;
+ }
+}
+function stamp(when){return new Date(when).toLocaleString('hy-AM',{timeZone:'Asia/Yerevan'})}
+function inbox(){
+ return display('Նամակներ',async()=>{
+  const rows=await pages(()=>client.from('ava_chats').select('id,visitor_name,created_at').order('created_at',{ascending:false}).order('id'));
+  const view=element('div','');
+  view.append(element('p',rows.length?'Զրույցը բացելիս նամակները կարդացված չեն նշվում։':'Զրույցներ չկան։'));
+  for(const row of rows){
+   const name=row.visitor_name||'Այցելու';
+   view.append(control(name+' · '+stamp(row.created_at),()=>display(name,async()=>{
+    const messages=await pages(()=>client.from('ava_messages').select('id,sender,message,created_at').eq('chat_id',row.id).order('created_at').order('id'));
+    const thread=element('div','');
+    thread.append(control('← Բոլոր զրույցները',inbox));
+    if(!messages.length)thread.append(element('p','Նամակներ չկան։'));
+    for(const m of messages)thread.append(element('small',(m.sender==='admin'?'AVA Realty':'Այցելու')+' · '+stamp(m.created_at)),element('p',m.message,'bubble'));
+    return thread;
+   }),'thread'));
+  }
+  return view;
+ });
+}
+function summarize(rows,events){
+ const map=new Map(rows.map(p=>[p.id,{label:p.property_code||p.address||'—',views:0,visitors:new Set(),favorites:new Set(),calls:0}]));
+ for(const e of events){
+  const item=map.get(e.property_id);if(!item)continue;
+  if(e.event_type==='view'){item.views++;if(e.visitor_id)item.visitors.add(e.visitor_id)}
+  if(e.event_type==='favorite'&&e.visitor_id)item.favorites.add(e.visitor_id);
+  if(e.event_type==='call')item.calls++;
+ }
+ return [...map.values()].sort((a,b)=>b.views-a.views);
+}
+function statistics(days){
+ return display('Հայտարարությունների վիճակագրություն',async()=>{
+  const until=Date.now(),since=new Date(until-days*86400000).toISOString(),end=new Date(until).toISOString();
+  const events=await pages(()=>client.from('ava_listing_events').select('property_id,visitor_id,event_type').gte('created_at',since).lt('created_at',end).order('id'));
+  const rows=summarize(catalogRows,events),view=element('div','');
+  for(const n of [1,7,30])view.append(control(n===1?'24 ժամ':n+' օր',()=>statistics(n),days===n?'':'secondary'));
+  view.append(element('p','Գործող հայտարարություններ · Դիտում չունեն՝ '+rows.filter(r=>!r.views).length+' / '+rows.length));
+  const scroll=element('div','','scroll'),table=element('table',''),head=element('tr','');
+  for(const label of ['Կոդ','Դիտումներ','Եզակի այցելուներ','Նախընտրել են','Զանգի սեղմումներ'])head.append(element('th',label));
+  table.append(head);
+  for(const r of rows){
+   const tr=element('tr','');
+   for(const value of [r.label,r.views,r.visitors.size,r.favorites.size,r.calls])tr.append(element('td',value));
+   table.append(tr);
+  }
+  scroll.append(table);view.append(scroll);return view;
+ });
+}
+$('openMail').onclick=inbox;
+$('openStats').onclick=()=>statistics(7);
+
 function filter(){
  avaAdminSearch();
  $('count').textContent='Գտնվել է՝ '+Array.from($('items').children).filter(e=>e.style.display!=='none').length;
 }
 $('adminCodeSearch').oninput=filter;
 $('logout').onclick=async()=>{
- $('items').replaceChildren();$('editor').hidden=true;
+ closeReport();catalogRows=[];$('items').replaceChildren();$('editor').hidden=true;
  try{await client.auth.signOut({scope:'local'})}finally{location.reload()}
 };
 $('password').onkeydown=e=>{if(e.key==='Enter')$('login').click()};
@@ -91,6 +175,7 @@ $('login').onclick=async()=>{
  .select('id,property_code,address,title,price,rooms,description,type,images,building_type')
  .is('deleted_at',null).order('created_at',{ascending:false});
  if(err)throw err;
+ catalogRows=data;
  $('items').replaceChildren();
  data.forEach(p=>{
  const el=document.createElement('div');el.className='item';
