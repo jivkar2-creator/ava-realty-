@@ -1,4 +1,4 @@
-// Cloudflare preview only. Never publish the repository root.
+// Publish only the allowlisted output. Live builds require an explicit, non-secret switch.
 const fs = require('node:fs');
 const out = 'cf-preview';
 fs.rmSync(out, {recursive:true, force:true});
@@ -56,7 +56,7 @@ ${part('<body>','<section class="panel" id="setup">')}
 <p role="status" id="status"></p>
 <section class="panel" ${part('id="auth">','<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input id="rememberLogin"')}
 <button id="login">Մուտք գործել</button></section>
-<section id="editor" class="panel" hidden><nav class="trialNav"><button id="openMail">Նամակներ</button><button id="openStats">Վիճակագրություն</button><a href="/admin-test" target="_blank" rel="noopener">Փորձնական խմբագրում ↗</a><button id="logout" class="secondary">Դուրս գալ</button></nav>
+<section id="editor" class="panel" hidden><nav class="trialNav"><button id="openMail">Նամակներ</button><button id="openStats">Վիճակագրություն</button><button id="openGoogle">Google Analytics</button><a href="/admin-test" target="_blank" rel="noopener">Փորձնական խմբագրում ↗</a><button id="logout" class="secondary">Դուրս գալ</button></nav>
 <section id="reports" hidden><button class="secondary" id="closeReport">Փակել</button><div id="reportBody" aria-live="polite"></div></section>
 ${part('<section id="adminSearchTop">','<details id="avaTrash"')}</section>
 <p id="count" aria-live="polite"></p></section></main>
@@ -151,6 +151,20 @@ function statistics(days){
 }
 $('openMail').onclick=inbox;
 $('openStats').onclick=()=>statistics(7);
+$('openGoogle').onclick=()=>display('Google Analytics',async()=>{
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw Error();
+ const result=await fetch('/api/analytics',{cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+session.access_token}});
+ if(result.status===503)return element('p','Google Analytics-ի կապը Cloudflare-ում դեռ կարգավորված չէ։');
+ if(!result.ok)throw Error();
+ const a=await result.json(),view=element('div','');
+ for(const [name,count] of [['Այժմ ակտիվ են',a.live],['Այսօրվա դիտումներ',a.todayViews],['Այսօրվա ակտիվ օգտատերեր',a.todayUsers],['Վերջին 7 օրվա դիտումներ',a.weekViews],['Վերջին 30 օրվա դիտումներ',a.monthViews]]){
+   view.append(element('p',name+'՝ '+Number(count).toLocaleString()));
+ }
+ view.append(element('h3','Ակտիվ օգտատերերն ըստ երկրների · 7 օր'));
+ for(const country of a.countries||[])view.append(element('p',country.name+' · '+country.count));
+ return view;
+});
 
 function filter(){
  avaAdminSearch();
@@ -282,3 +296,29 @@ if(trial.includes('komoot.io')||!trial.includes('function trialClient')||trial.i
    trial.includes('client=window.supabase')||trial.includes('for(const permanent of [false,true]'))throw Error('Review editor isolation');
 fs.writeFileSync(out+'/admin-test.html',trial);
 fs.appendFileSync(out+'/_headers','/admin-test\\n  Cache-Control: no-store\\n/admin-test.html\\n  Cache-Control: no-store\\n');
+
+// Generate the PNG from the same SVG as the original build.
+require('sharp')('ava-social.svg').png().toFile(out+'/ava-social.png')
+  .catch(error=>{console.error(error);process.exitCode=1});
+if(process.env.AVA_LIVE==='1'){
+  if(process.env.CF_PAGES_BRANCH!=='cloudflare-preview')throw Error('Unexpected branch for live build');
+  for(const file of ['index.html','property.html','admin.html','listing-review.html','facebook-admin.html']){
+    let html=fs.readFileSync(file,'utf8')
+      .replaceAll('/.netlify/functions/analytics','/api/analytics')
+      .replaceAll('/.netlify/functions/facebook','/api/facebook')
+      .replaceAll('/.netlify/functions/social-image','/ava-social.png');
+    if(file==='admin.html'){
+      // Never run database cleanup on login. Retain the existing owner-only notes editor.
+      html=html.replace(part('if(!error&&await privateAccess()){for(const p of data','if(error){message(\'Չհաջողվեց բեռնել'), '')
+        .replace(part('<section class="panel" hidden style="display:none">','</main>'),'')
+        .replace(part("$('copySql').onclick=", '(function init()'),'');
+      if(html.includes('id="sql"')||html.includes('await moveLegacyCommission(p)'))throw Error('Review live editor');
+    }
+    fs.writeFileSync(out+'/'+file,html);
+  }
+  fs.rmSync(out+'/admin-test.html');
+  fs.writeFileSync(out+'/_headers',fs.readFileSync('_headers','utf8'));
+  fs.writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /admin\nDisallow: /listing-review\nDisallow: /facebook-admin\nDisallow: /api/\nSitemap: https://avarealty.am/sitemap.xml\n');
+}else{
+  fs.writeFileSync(out+'/robots.txt','User-agent: *\nDisallow: /\n');
+}
