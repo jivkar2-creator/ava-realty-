@@ -1,0 +1,13 @@
+{
+  "name": "ava-realty-test",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "build": {
+    "command": "node build-preview.cjs"
+  },
+  "assets": {
+    "directory": "./cf-preview",
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  }
+}
