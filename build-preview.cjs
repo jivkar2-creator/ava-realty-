@@ -56,7 +56,7 @@ ${part('<body>','<section class="panel" id="setup">')}
 <p role="status" id="status"></p>
 <section class="panel" ${part('id="auth">','<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input id="rememberLogin"')}
 <button id="login">Մուտք գործել</button></section>
-<section id="editor" class="panel" hidden><nav class="trialNav"><button id="openMail">Նամակներ</button><button id="openStats">Վիճակագրություն</button><button id="openGoogle">Google Analytics</button><a href="/admin-test" target="_blank" rel="noopener">Փորձնական խմբագրում ↗</a><button id="logout" class="secondary">Դուրս գալ</button></nav>
+<section id="editor" class="panel" hidden><nav class="trialNav"><button id="openMail">Նամակներ</button><button id="openStats">Վիճակագրություն</button><button id="openGoogle">Google Analytics</button><button id="openFB">Facebook</button><a href="/admin-test" target="_blank" rel="noopener">Փորձնական խմբագրում ↗</a><button id="logout" class="secondary">Դուրս գալ</button></nav>
 <section id="reports" hidden><button class="secondary" id="closeReport">Փակել</button><div id="reportBody" aria-live="polite"></div></section>
 ${part('<section id="adminSearchTop">','<details id="avaTrash"')}</section>
 <p id="count" aria-live="polite"></p></section></main>
@@ -151,6 +151,20 @@ function statistics(days){
 }
 $('openMail').onclick=inbox;
 $('openStats').onclick=()=>statistics(7);
+$('openFB').onclick=()=>display('Facebook',async()=>{
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw Error();
+ const result=await fetch('/api/facebook',{method:'GET',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+session.access_token}});
+ if(result.status===503)return element('p','Cloudflare-ում էջի բանալին դեռ չկա։');
+ const data=await result.json();
+ if(data.error==='Unexpected Facebook Page')return element('p','Բանալին այլ էջի է պատկանում։ Ընտրեք AVA Realty-ն։');
+ if(result.status===401||result.status===403)return element('p','Նորից մուտք գործեք ադմինի հաշվով։');
+ if(!result.ok||!data.connected||!data.page?.name||!Array.isArray(data.posts))return element('p','Ստուգեք էջի բանալին և Facebook-ի գրառումները կարդալու իրավունքը։');
+ const view=element('div','');
+ view.append(element('strong','Միացված է՝ '+data.page.name));
+ for(const post of data.posts)view.append(element('small',stamp(post.created_time)),element('p',post.message||'Առանց տեքստի հրապարակում','bubble'));
+ return view;
+});
 $('openGoogle').onclick=()=>display('Google Analytics',async()=>{
  const {data:{session}}=await client.auth.getSession();
  if(!session)throw Error();
