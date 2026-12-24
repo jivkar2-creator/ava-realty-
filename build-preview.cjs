@@ -156,8 +156,12 @@ $('openGoogle').onclick=()=>display('Google Analytics',async()=>{
  if(!session)throw Error();
  const result=await fetch('/api/analytics',{cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+session.access_token}});
  if(result.status===503)return element('p','Google Analytics-ի կապը Cloudflare-ում դեռ կարգավորված չէ։');
+ if([401,403].includes(result.status))return element('p','Ադմինի մուտքը չհաստատվեց։ Նորից մուտք գործեք։');
+ if(result.status===502)return element('p','Google Analytics-ից պատասխան չստացվեց։ Ստուգեք JSON բանալին և հաշվետվությունների հասանելիությունը։');
  if(!result.ok)throw Error();
  const a=await result.json(),view=element('div','');
+ if(!Number.isFinite(a.todayViews)||!Number.isFinite(a.live))throw Error();
+ view.append(element('strong','Google Analytics-ը միացված է'));
  for(const [name,count] of [['Այժմ ակտիվ են',a.live],['Այսօրվա դիտումներ',a.todayViews],['Այսօրվա ակտիվ օգտատերեր',a.todayUsers],['Վերջին 7 օրվա դիտումներ',a.weekViews],['Վերջին 30 օրվա դիտումներ',a.monthViews]]){
    view.append(element('p',name+'՝ '+Number(count).toLocaleString()));
  }
