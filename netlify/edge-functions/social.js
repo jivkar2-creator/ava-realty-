@@ -5,7 +5,7 @@ export default async (request, context) => {
  const response=await context.next();
  if(!response.headers.get('content-type')?.includes('text/html'))return response;
  let html=await response.text();
- let listing=null; let title='AVA Realty | Անշարժ գույք Հայաստանում', description='Անշարժ գույքի առք, վաճառք և վարձակալություն', image='https://avarealty.am/.netlify/functions/social-image';
+ let listing=null; let title='Անշարժ գույք Երևանում՝ վաճառք և վարձակալություն | AVA Realty', description='Բնակարաններ, առանձնատներ, հողատարածքներ և կոմերցիոն գույք Երևանում և Հայաստանում։ Վաճառք, վարձակալություն և օրավարձ։ Հեռ․ 093 33 92 00։', image='https://avarealty.am/.netlify/functions/social-image';
  const id=u.searchParams.get('id')||u.searchParams.get('property');
  const detail=u.pathname==='/property.html';
  const l=detail?Math.max(0,languages.indexOf(u.searchParams.get('lang'))):0;
