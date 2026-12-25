@@ -22,16 +22,38 @@ export const closed=p=>p.appliances?.some?.(a=>/^Կարգավիճակ: (Վաճա
 export const detailPath=(id,l)=>'/property.html?id='+id+(l?'&lang='+languages[l]:'');
 export const catalog=(l,k='',type='')=>'/homes/'+[languages[l],k,type].filter(Boolean).join('/');
 export const alternates=path=>languages.map((lang,i)=>'<link rel="alternate" hreflang="'+lang+'" href="'+esc(origin+path(i))+'">').join('');
+function compactText(value){return String(value??'').replace(/\s+/g,' ').trim();}
+function snippet(value,max=180){
+ const text=compactText(value);
+ if(text.length<=max)return text;
+ const boundary=text.lastIndexOf(' ',max-1);
+ return text.slice(0,boundary>max*.75?boundary:max-1).replace(/[·,։.:;\s]+$/,'')+'…';
+}
 export function facts(p,l){
- const k=locationKey(p), city=regions[p.address?.split(',')[0].trim()]?.[l];
- const location=[places[k]?.[l],city].filter(Boolean).join(', ');
+ const parts=compactText(p.address).split(',').map(x=>x.trim()).filter(Boolean);
+ const k=locationKey(p),city=regions[parts[0]]?.[l]||parts[0];
+ const location=[places[k]?.[l],city,...(!k?parts.slice(1,2):[])].filter(Boolean).join(', ');
+ const street=parts.slice(k?2:1).join(', ');
+ const fullLocation=[street,places[k]?.[l],city].filter(Boolean).join(', ');
  const kind=kinds[p.property_kind]?.[l]||['Անշարժ գույք','Недвижимость','Property'][l];
- const type=closed(p)?(p.type==='sale'?['Վաճառվել է','Продано','Sold']:['Վարձակալվել է','Сдано','Rented'])[l]:deals[p.type]?.[l];
- const size=p.area_sqm?p.area_sqm+[' քմ',' м²',' m²'][l]:'';
- const rooms=p.rooms?[p.rooms+' սենյակ','Комнат: '+p.rooms,p.rooms+(+p.rooms===1?' room':' rooms')][l]:'';
+ const isClosed=closed(p);
+ const type=isClosed?(p.type==='sale'?['Վաճառվել է','Продано','Sold']:['Վարձակալվել է','Сдано','Rented'])[l]:deals[p.type]?.[l];
+ const size=+p.area_sqm>0?p.area_sqm+[' քմ',' м²',' m²'][l]:'';
+ const rooms=+p.rooms>0?[p.rooms+' սենյակ','Комнат: '+p.rooms,p.rooms+(+p.rooms===1?' room':' rooms')][l]:'';
  const code=p.property_code?'№'+p.property_code:'';
- const title=[type,kind,rooms,size,location,code].filter(Boolean).join(' · ');
- const desc=[title,p.price,l?null:p.description].filter(Boolean).join(' · ').replace(/\s+/g,' ').slice(0,180);
+ const hyKind=({apartment:'բնակարան',house:'առանձնատուն',new_build:'նորակառույց գույք',land:'հողատարածք',commercial:'կոմերցիոն տարածք'})[p.property_kind]||'անշարժ գույք';
+ const hyAction=isClosed?type:({sale:'Վաճառվում է',rent:'Վարձով է տրվում',daily:'Օրավարձով է տրվում'})[p.type];
+ const hasRooms=+p.rooms>0 && p.property_kind!=='land';
+ const hyTitle=[hyAction,hasRooms?p.rooms+' սենյականոց':'',hyKind].filter(Boolean).join(' ');
+ const ruAction=isClosed?type+':':({sale:'Продаётся',rent:'Сдаётся',daily:'Посуточно сдаётся'})[p.type];
+ const ruTitle=[ruAction,hasRooms?p.rooms+'-комн.':'',kind.toLowerCase()].filter(Boolean).join(' ');
+ const enTitle=[hasRooms?p.rooms+'-room':'',kind.toLowerCase(),type?.toLowerCase()].filter(Boolean).join(' ');
+ const subject=[hyTitle,ruTitle,enTitle.charAt(0).toUpperCase()+enTitle.slice(1)][l];
+ const title=subject+(fullLocation?['՝ ', ', ', ' in '][l]+fullLocation:'')+(size?' · '+size:'');
+ const floor=p.floor!=null&&p.floor!==''?[p.floor+(+p.total_floors>0?'/'+p.total_floors:'')+' հարկ','Этаж '+p.floor+(+p.total_floors>0?' из '+p.total_floors:''),'Floor '+p.floor+(+p.total_floors>0?' of '+p.total_floors:'')][l]:'';
+ const price=compactText(p.price);
+ const amenities=[p.has_elevator===true?['Վերելակ','Лифт','Elevator'][l]:'',p.is_new_build===true?['Նորակառույց','Новостройка','New build'][l]:''].filter(Boolean);
+ const desc=snippet([title,price,floor,...amenities,l===0?compactText(p.description):''].filter(Boolean).join(' · '));
  const photos=Array.isArray(p.images)?p.images.filter(x=>typeof x==='string'&&x.startsWith('https://')):[];
  return {title,desc,photos,k,kind,location,type,rooms,size,code};
 }
