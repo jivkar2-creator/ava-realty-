@@ -26,10 +26,18 @@ export default async function(request){
  const key=k+(type?'/'+type:'');
  const rows=all.filter(p=>key?groupKeys(p).includes(key):!closed(p));
  if(!rows.length&&key)return missing();
- const area=places[k]?.[l]||['Հայաստան','Армения','Armenia'][l];
- const title=[['Անշարժ գույք','Недвижимость','Real estate'][l],area,deals[type]?.[l]].filter(Boolean).join(' · ');
+ const hyAreas={kentron:'Երևանի Կենտրոնում',arabkir:'Երևանի Արաբկիրում','nor-nork':'Երևանի Նոր Նորքում',ajapnyak:'Երևանի Աջափնյակում','malatia-sebastia':'Երևանի Մալաթիա-Սեբաստիայում',davtashen:'Երևանի Դավթաշենում',shengavit:'Երևանի Շենգավիթում',avan:'Երևանի Ավանում',erebuni:'Երևանի Էրեբունիում','kanaker-zeytun':'Երևանի Քանաքեռ-Զեյթունում','nork-marash':'Երևանի Նորք-Մարաշում',nubarashen:'Երևանի Նուբարաշենում',dilijan:'Դիլիջանում',dzoraghbyur:'Ձորաղբյուրում',zovuni:'Զովունիում',jrvezh:'Ջրվեժում'};
+ const ruOutside={dilijan:'в Дилижане',dzoraghbyur:'в Дзорахбюре',zovuni:'в Зовуни',jrvezh:'в Джрвеже'};
+ const area=[k?hyAreas[k]:'Հայաստանում',k?(ruOutside[k]||'в районе '+places[k][1]+', Ереван'):'в Армении',k?(places[k][2]+(Object.hasOwn(ruOutside,k)?', Armenia':', Yerevan')):'Armenia'][l];
+ const action={
+  sale:['Անշարժ գույքի վաճառք','Продажа недвижимости','Property for sale'],
+  rent:['Անշարժ գույք վարձով','Аренда недвижимости','Property for rent'],
+  daily:['Անշարժ գույք օրավարձով','Посуточная аренда недвижимости','Short-term rentals'],
+  all:['Անշարժ գույք','Недвижимость','Real estate']
+ }[type||'all'][l];
+ const title=action+(l===2?' in ':' ')+area+(!type?['՝ վաճառք և վարձակալություն',' — продажа и аренда',' — sales and rentals'][l]:'');
  const count=rows.length+' '+['հայտարարություն','объявл.','listings'][l];
- const desc=title+' — '+count+'. '+['Դիտեք գները, հասցեները և լուսանկարները։','Цены, адреса и фотографии объектов.','Explore prices, addresses and photos.'][l];
+ const desc=title+['։ ','. ','. '][l]+count+['։ ','. ','. '][l]+['Դիտեք գները, հասցեները և լուսանկարները։','Цены, адреса и фотографии объектов.','Explore prices, addresses and photos.'][l];
  const path=i=>catalog(i,k,type),canonical=origin+path(l);
  const chip=(url,label,n)=>'<a '+(path(l)===url?'aria-current="page" ':'')+'href="'+url+'">'+label+' · '+n+'</a>';
  const links=k?chip(catalog(l,k),['Բոլորը','Все','All'][l],groups.get(k))+Object.keys(deals).filter(d=>groups.has(k+'/'+d)).map(d=>chip(catalog(l,k,d),deals[d][l],groups.get(k+'/'+d))).join(''):
@@ -41,10 +49,10 @@ export default async function(request){
   '<article><small>'+esc([f.type,f.location,f.code].filter(Boolean).join(' · '))+'</small><h2>'+esc([f.kind,f.rooms,f.size].filter(Boolean).join(' · '))+'</h2><strong>'+esc(String(p.price||'').replace(/\B(?=(\d{3})+(?!\d))/g,' '))+'</strong></article></a>';
  }).join('');
  const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>${title} | AVA Realty</title><meta name="description" content="${desc}"><link rel="canonical" href="${canonical}">${alternates(path)}
- <meta property="og:title" content="${title}"><meta property="og:url" content="${canonical}"><meta property="og:description" content="${desc}">
+ <title>${esc(title)} | AVA Realty</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">${alternates(path)}
+ <meta property="og:title" content="${esc(title)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:description" content="${esc(desc)}">
  <style>${css}</style><script type="application/ld+json">${json({'@context':'https://schema.org','@type':'CollectionPage',name:title,url:canonical,inLanguage:lang,mainEntity:{'@type':'ItemList',numberOfItems:rows.length,itemListElement:items}})}</script></head>
  <body><header><div><a href="/"><b>AVA REALTY</b></a><a href="tel:+37493339200">+374 93 33 92 00</a></div></header>
- <main>${nav(l,path)}<h1>${title}</h1><p>${count}</p><div class="links">${links}</div><section>${cards}</section></main></body></html>`;
+ <main>${nav(l,path)}<h1>${esc(title)}</h1><p>${count}</p><div class="links">${links}</div><section>${cards}</section></main></body></html>`;
  return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=60','Netlify-CDN-Cache-Control':'public, s-maxage=180'}});
 }
