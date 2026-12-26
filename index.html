@@ -99,6 +99,28 @@ footer{background:#102b23;color:#dce5df;padding:25px 0;font-size:13px}.foot{disp
 <style id="ava-area-links">.ava-area-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;line-height:1.6;margin:4px 0 16px;color:#173d32}.ava-area-links a{text-decoration:underline;text-underline-offset:3px}.ava-area-links a:focus-visible{outline:2px solid #427f64;outline-offset:3px}</style>
 </head>
 <body>
+<style>
+#avaHoliday{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 38%,#245b48,#0a2a21 85%);color:#ffe2a4;font:600 min(6.6vw,9vh,64px)/1.42 Georgia,serif;animation:avaHolidayEnd 2s steps(1,end) forwards}
+#avaHoliday::before{content:"";position:absolute;inset:3vmin;border:1px solid #d5bb8377}
+#avaHoliday svg{width:min(38vw,31vh,205px);margin-bottom:4vh}
+#avaHoliday small{font:normal min(5vw,6vh,36px) Georgia,serif;letter-spacing:.18em;margin-top:4vh;color:#fff}
+@keyframes avaHolidayEnd{from{visibility:visible}to{visibility:hidden}}
+</style>
+<script>
+(()=>{
+  if(Date.now()>=Date.parse('2027-01-07T00:00:00+04:00')) return;
+  const key='ava-holiday-2027';
+  try{if(sessionStorage.getItem(key))return;}catch{}
+  const greeting=document.createElement('div');
+  greeting.id='avaHoliday';
+  greeting.setAttribute('role','status');
+  greeting.innerHTML=`<svg viewBox="0 0 300 162" width="132" height="62" role="img" aria-label="AVA Realty" style="display:block;max-width:100%;height:auto"><path d="M15 95L78 15L118 66H83L64 95H15ZM285 95L222 15L182 66H217L236 95Z" fill="#ffffff"/><path d="M79 12L150 69L221 12L170 95H130Z" fill="#f28b30"/><text x="150" y="127" font-family="Arial,sans-serif" font-size="23" letter-spacing="6" fill="#d5bb83" text-anchor="middle">REALTY</text><text x="150" y="151" font-family="Arial,sans-serif" font-size="15" fill="#ffffff" text-anchor="middle">Անշարժ գույքի գործակալություն</text></svg><div>Շնորհավոր Ամանոր<br>և Սուրբ Ծնունդ</div><small aria-hidden="true">✦ 2027 ✦</small>`;
+  document.body.append(greeting);
+  greeting.addEventListener('animationend',()=>greeting.remove(),{once:true});
+  setTimeout(()=>greeting.remove(),2000);
+  try{sessionStorage.setItem(key,'1');}catch{}
+})();
+</script>
 <header><div class="wrap nav" id="nav">
 <a class="brand" href="#" aria-label="AVA Realty"><svg viewBox="0 0 300 162" width="132" height="62" role="img" aria-label="AVA Realty" style="display:block;max-width:100%;height:auto"><path d="M15 95L78 15L118 66H83L64 95H15ZM285 95L222 15L182 66H217L236 95Z" fill="#ffffff"/><path d="M79 12L150 69L221 12L170 95H130Z" fill="#f28b30"/><text x="150" y="127" font-family="Arial,sans-serif" font-size="23" letter-spacing="6" fill="#d5bb83" text-anchor="middle">REALTY</text><text x="150" y="151" font-family="Arial,sans-serif" font-size="15" fill="#ffffff" text-anchor="middle">Անշարժ գույքի գործակալություն</text></svg></a>
 <nav><a href="#home" data-i="home">Գլխավոր</a><a href="#properties" data-i="properties">Առաջարկներ</a><a href="#about" data-i="about">Մեր մասին</a><a href="#contact" data-i="contact">Կապ</a><span id="avaFx"><span id="avaFxRates">Փոխարժեքներ՝ բեռնվում են…</span><button type="button" id="avaFxOpen" aria-label="Արժույթի հաշվիչ">Հաշվիչ</button></span></nav>
